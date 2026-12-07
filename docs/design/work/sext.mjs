@@ -1,9 +1,9 @@
-// README の図（2 枚）。node build.mjs sext で書き出す。
+// README の図（10 枚）。node build.mjs sext で書き出す。
 // 図に書く値・表・文は、実装（js/sext.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as S from '../../../js/sext.js';
 import { parse, evaluate } from '../../../skills/sext-logic/scripts/sext-eval.mjs';
-import { MONO, INK, SUB, PANEL, serifH, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
+import { MONO, SERIF, INK, SUB, PANEL, RULE, h2, serifH, note, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
 
 const V = [0, 1, 2, 3, 4, 5];
 const 色 = ['赤', '黄', '緑', 'シアン', '青', 'マゼンタ'];
@@ -32,6 +32,31 @@ const chip = v => `<span style="display: inline-flex; align-items: center; gap: 
 const text = (s, fs = 14, color = INK) => `<span style="font-size: ${fs}px; line-height: ${fs + 8}px; color: ${color}">${s}</span>`;
 const ngon = (n, cx, cy, R) => Array.from({ length: n }, (_, i) => { const t = -Math.PI / 2 + 2 * Math.PI * i / n; return [cx + R * Math.cos(t), cy + R * Math.sin(t)]; });
 const node = (v, [x, y], r = 24) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${C[v].dot}"></circle><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="0.36em" text-anchor="middle" style="font-family: ${MONO}; font-size: 21px; font-weight: 600; fill: #ffffff">${v}</text>`;
+
+// ---- 表の部品 ----
+const MARK = `box-shadow: inset 0 0 0 2px ${INK}`;
+const safe = f => (...a) => { try { return f(...a); } catch { return null; } };
+const cell = (inner, bg, h = 40, extra = '') => box(inner, bg, h, `padding: 0; ${extra}`);
+// 結果の値のマス。値が決まらないときは「—」
+const vcell = (v, h = 40, mark = false) => (v == null ? cell(mono('—', 15, GREY.fg), GREY.bg, h) : cell(mono(v, 16, C[v].fg, 600), C[v].bg, h, mark ? MARK : ''));
+const plain = (s, h = 40) => cell(mono(s, 16, INK, 600), '#ffffff', h, `box-shadow: inset 0 0 0 1px ${RULE}`);
+const hchip = v => `<span style="display: inline-flex; align-items: center; gap: 5px">${dot(v)}${mono(v, 15, INK, 600)}</span>`;
+// 2 入力の表。行が a、列が b
+const table2 = (f, { size = 42, mark = () => false, show = vcell } = {}) => grid(`repeat(7, ${size}px)`,
+  cell(text('a＼b', 13, SUB), PANEL, size) + V.map(b => cell(hchip(b), PANEL, size)).join('')
+  + V.map(a => cell(hchip(a), PANEL, size) + V.map(b => show(safe(f)(a, b), size, mark(a, b))).join('')).join(''), 10);
+// 1 入力の表。rows は [名前, 関数, 結果が 0〜5 の値でないなら true]
+const table1 = (rows, head = 116) => grid(`${head}px repeat(6, 62px)`,
+  cell(mono('x', 14, SUB), PANEL) + V.map(v => cell(chip(v), PANEL)).join('')
+  + rows.map(([name, f, raw]) => cell(mono(name, 13, INK, 600), PANEL) + V.map(x => { const r = safe(f)(x); return raw && r != null ? plain(num(r)) : vcell(r); }).join('')).join(''), 10);
+// 相性の表のマス（1・0・−1）
+const tone = r => (r > 0 ? C[4] : r < 0 ? C[0] : GREY);
+const tcell = (r, h = 40) => cell(mono(num(r), 16, tone(r).fg, 600), tone(r).bg, h);
+const toneKey = (r, s) => `<div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 40px; border-radius: 6px; background: ${tone(r).bg}; text-align: center; line-height: 26px">${mono(num(r), 15, tone(r).fg, 600)}</span>${text(s)}</div>`;
+const block = (name, sub, body, strong, more = '') => col(12, h2(name, sub), body, `<div style="font-size: 14px; line-height: 22px"><b>${strong}</b>${more ? `<br>${more}` : ''}</div>`);
+const cols3 = (...xs) => `<div style="display: grid; grid-template-columns: repeat(3, 306px); column-gap: 41px; row-gap: 40px; align-items: start">${xs.join('')}</div>`;
+const stretch = (...xs) => `<div style="display: flex; gap: 40px; align-items: stretch">${xs.join('')}</div>`;
+const mini = (v, [x, y], r = 13) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${C[v].dot}"></circle><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="0.36em" text-anchor="middle" style="font-family: ${MONO}; font-size: 14px; font-weight: 600; fill: #ffffff">${v}</text>`;
 
 // ---- 1. 値と名前の早見表 ----
 function namesFig() {
@@ -87,16 +112,14 @@ function ringFig() {
   const ring = col(8, svg(440, 440, '0〜5 を輪に並べた図。どの値からも、1 歩先と 2 歩先へ矢印が出ている。3 歩先とは破線で結ばれている', g),
     `<div style="padding-left: 60px">${col(4, sample(ONE, '1 歩先に有利'), sample(TWO, '2 歩先に有利'), sample(HALF, '3 歩先（補色）とは互角'))}</div>`);
 
-  const tone = r => (r > 0 ? C[4] : r < 0 ? C[0] : GREY);
-  const cell = (inner, bg, h = 40) => box(inner, bg, h, 'padding: 0');
   for (const a of V) {
     const others = V.filter(b => b !== a).map(b => S.advantage(a, b));
     assert.deepEqual([1, 0, -1].map(r => others.filter(x => x === r).length), [2, 1, 2]);
     assert.equal(S.advantage(a, a), 0);
   }
   const table = grid('repeat(7, 62px)', cell(text('a＼b', 14, SUB), PANEL) + V.map(b => cell(chip(b), PANEL)).join('')
-    + V.map(a => cell(chip(a), PANEL) + V.map(b => { const r = S.advantage(a, b), t = tone(r); return cell(mono(num(r), 16, t.fg, 600), t.bg); }).join('')).join(''), 10);
-  const key = (r, s) => { const t = tone(r); return `<div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 40px; border-radius: 6px; background: ${t.bg}; text-align: center; line-height: 26px">${mono(num(r), 15, t.fg, 600)}</span>${text(s)}</div>`; };
+    + V.map(a => cell(chip(a), PANEL) + V.map(b => tcell(S.advantage(a, b))).join('')).join(''), 10);
+  const key = toneKey;
   const res = v => `<span style="display: inline-flex; align-items: baseline; gap: 5px">${mono(v, 16, C[v].fg, 600)}</span>`;
   const strip = grid('116px repeat(6, 62px)', cell(mono('x', 14, SUB), PANEL) + V.map(v => cell(chip(v), PANEL)).join('')
     + [['opposite(x)', S.opposite], ['add(x, 1)', x => S.add(x, 1)]].map(([name, f]) => cell(mono(name, 13, INK, 600), PANEL) + V.map(x => cell(res(f(x)), C[f(x)].bg)).join('')).join(''), 10);
@@ -111,7 +134,310 @@ function ringFig() {
   });
 }
 
+// ---- 3. 一列の論理 ----
+function chainFig() {
+  for (const a of V) {
+    assert.notEqual(S.not(a), a);
+    assert.equal(S.nand(0, a), 5);
+    assert.equal(S.nor(5, a), 0);
+    for (const b of V) {
+      assert.equal(S.nand(a, b), S.not(S.and(a, b)));
+      assert.equal(S.nor(a, b), S.not(S.or(a, b)));
+      if ([a, b].every(x => x === 0 || x === 5)) assert.equal(S.xor(a, b), a === b ? 0 : 5);
+      if ([a, b].every(x => x > 0 && x < 5)) assert.notEqual(S.xor(a, b), 0);
+    }
+  }
+  const notT = `<div style="width: 306px">${grid('1fr 1fr', cell(mono('x', 14, SUB), PANEL, 42) + cell(mono('not(x)', 14, SUB), PANEL, 42) + V.map(x => cell(chip(x), PANEL, 42) + vcell(S.not(x), 42)).join(''), 10)}</div>`;
+  return page({
+    title: '一列の論理　NOT・AND・OR・NAND・NOR・XOR',
+    sub: '0 < 1 < 2 < 3 < 4 < 5 と一列に並べた上の論理演算。行が a、列が b。色と数は結果の値',
+    body: cols3(
+      block('not(x)', '否定', notT, '2 と 3 の間を軸に折り返す。', `動かない値は無い。${mono('mirror', 14)} の別名。`),
+      block('and(a, b)', '論理積', table2(S.and), '小さい方を取る。', `${mono('min', 14)} の別名。`),
+      block('or(a, b)', '論理和', table2(S.or), '大きい方を取る。', `${mono('max', 14)} の別名。`),
+      block('nand(a, b)', '否定論理積', table2(S.nand), 'and の結果を折り返す。', '0 が 1 つでもあれば 5。'),
+      block('nor(a, b)', '否定論理和', table2(S.nor), 'or の結果を折り返す。', '5 が 1 つでもあれば 0。'),
+      block('xor(a, b)', '排他的論理和', table2(S.xor), '0 と 5 だけなら、二値の XOR と同じ。', '1〜4 どうしでは 0 にならない。')),
+    foot: `両端（0・5）だけを見ると、二値論理の表と同じになる。六値では、その間に 1〜4 の 4 段階が加わる。値が偶数個なので真ん中の値が無く、${mono('not', 14, SUB)} で動かない値は無い。`,
+  });
+}
+
+// ---- 4. 含意と、ほかの体系の演算 ----
+function systemsFig() {
+  assert.deepEqual([S.implies, S.impliesLukasiewicz, S.impliesGodel, S.impliesSugihara].map(f => f(2, 1)), [3, 4, 1, 1]);
+  assert.equal(S.implies(2, 2), 3);
+  for (const a of V) for (const b of V) {
+    assert.equal(S.impliesLukasiewicz(a, b) === 5, a <= b);
+    assert.equal(S.impliesGodel(a, b) === 5, a <= b);
+    assert.equal(S.impliesSugihara(a, b) >= 3, a <= b);
+  }
+  const at21 = { mark: (a, b) => a === 2 && b === 1 };
+  return page({
+    title: '含意と、ほかの体系の演算',
+    sub: '含意は 4 種類あり、関数の名前で選ぶ。行が a（前件）、列が b（後件）。太枠は a = 2、b = 1 のマス',
+    body: cols3(
+      block('implies(a, b)', 'Kleene の形', table2(S.implies, at21), mono('or(not(a), b)', 14, INK, 600), 'a = b = 2 なら 3 で、5 にならない。'),
+      block('impliesLukasiewicz(a, b)', 'Ł₆', table2(S.impliesLukasiewicz, at21), mono('min(5, 5 − a + b)', 14, INK, 600), 'a ≤ b なら 5。a が b を超えた分だけ下がる。'),
+      block('impliesGodel(a, b)', 'G₆', table2(S.impliesGodel, at21), 'a ≤ b なら 5、そうでなければ b。', '後件の値がそのまま出る。'),
+      block('impliesSugihara(a, b)', 'Sugihara 鎖', table2(S.impliesSugihara, at21), 'a ≤ b のときだけ 3 以上になる。', `a ≤ b なら ${mono('or(not(a), b)', 14)}、そうでなければ ${mono('and(not(a), b)', 14)}。`),
+      block('andLukasiewicz(a, b)', 'Ł₆', table2(S.andLukasiewicz), mono('max(0, a + b − 5)', 14, INK, 600), '足して 5 を超えた分だけが残る。'),
+      block('orLukasiewicz(a, b)', 'Ł₆', table2(S.orLukasiewicz), mono('min(5, a + b)', 14, INK, 600), '5 で止まる足し算。')),
+    foot: `太枠のマス（a = 2、b = 1）は、${mono('implies', 14, SUB)} が 3、${mono('impliesLukasiewicz', 14, SUB)} が 4、${mono('impliesGodel', 14, SUB)} と ${mono('impliesSugihara', 14, SUB)} が 1。Łukasiewicz の演算は、値を 0・⅕・⅖・⅗・⅘・1 と読んだときの計算にあたる。`,
+  });
+}
+
+// ---- 5. 先行する六値論理 LET_K⁺ ----
+function letFig() {
+  // 論文の値と、肯定の証拠・否定の証拠・古典性（Coniglio・Rodrigues 2023, §3.2）。js/sext.js の表と同じ並び
+  const PAPER = ['F', 'F₀', 'n', 'b', 'T₀', 'T'], SNAP = [[0, 1, 1], [0, 1, 0], [0, 0, 0], [1, 1, 0], [1, 0, 0], [1, 0, 1]];
+  const find = z => SNAP.findIndex(s => s.join() === z.join());
+  const le = (a, b) => S.andLet(a, b) === a;
+  for (const a of V) {
+    const [z1, z2, z3] = SNAP[a];
+    assert.equal(S.notLet(a), find([z2, z1, z3]));
+    assert.equal(S.classical(a) === 5, z3 === 1);
+    assert.equal(S.notLet(a) !== S.not(a), a === 2 || a === 3);
+    for (const b of V) {
+      const [w1, w2] = SNAP[b], differs = (a === 2 && b === 3) || (a === 3 && b === 2);
+      assert.deepEqual(SNAP[S.andLet(a, b)].slice(0, 2), [z1 & w1, z2 | w2]);
+      assert.deepEqual(SNAP[S.orLet(a, b)].slice(0, 2), [z1 | w1, z2 & w2]);
+      assert.equal(S.andLet(a, b) !== S.and(a, b), differs);
+      assert.equal(S.orLet(a, b) !== S.or(a, b), differs);
+      assert.equal(S.andLet(a, S.orLet(a, b)), a);
+      if (z1 === 1) assert.equal(S.impliesLet(a, b), b); else assert.ok(S.impliesLet(a, b) >= 4);
+      if ([a, b].every(x => x >= 1 && x <= 4)) assert.ok([S.andLet(a, b), S.orLet(a, b), S.notLet(a)].every(x => x >= 1 && x <= 4));
+    }
+  }
+  // 上下の関係（andLet(a, b) が a なら a は b 以下）で、すぐ上にある値どうしを線で結ぶ
+  const covers = V.flatMap(a => V.filter(b => a !== b && le(a, b) && !V.some(c => c !== a && c !== b && le(a, c) && le(c, b))).map(b => [a, b]));
+  assert.deepEqual(covers, [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5]]);
+
+  const lamp = on => `<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; ${on ? `background: ${INK}` : 'border: 2px solid #b4b9be'}"></span>${text(on ? 'ある' : '無い', 14, on ? INK : SUB)}</span>`;
+  const head = s => cell(`<b style="font-size: 14px; white-space: nowrap">${s}</b>`, PANEL, 46);
+  const evidence = grid('76px 76px 112px 112px 112px 1fr',
+    head('値') + head('論文の値') + head('肯定の証拠') + head('否定の証拠') + head('古典性') + head('意味と定数')
+    + V.map(v => cell(chip(v), C[v].bg, 50) + cell(`<span style="font-family: ${SERIF}; font-size: 18px; font-weight: 600">${PAPER[v]}</span>`, '#ffffff', 50)
+      + SNAP[v].map(z => cell(lamp(z), '#ffffff', 50)).join('')
+      + cell(`<div style="display: flex; flex-direction: column; gap: 2px">${text(LET_JA[v], 14)}${mono(LET[v], 13, SUB)}</div>`, '#ffffff', 50, 'align-items: flex-start; padding-left: 14px')).join(''));
+
+  const P = { 5: [150, 30], 4: [150, 108], 2: [88, 180], 3: [212, 180], 1: [150, 252], 0: [150, 330] };
+  const LAB = { 5: [184, 35, 'start'], 4: [194, 96, 'start'], 2: [88, 224, 'middle'], 3: [212, 224, 'middle'], 1: [194, 272, 'start'], 0: [184, 335, 'start'] };
+  const hasse = svg(300, 360, 'LET_K⁺ の 6 つの値の上下関係。下から 0、1、横に並んだ 2 と 3、4、5。2 と 3 は上下が決まらない',
+    `<path d="M 150 66 L 266 180 L 150 294 L 34 180 Z" fill="${PANEL}" stroke="${RULE}" stroke-width="1.5" stroke-linejoin="round"></path>`
+    + covers.map(([a, b]) => link(P[a], P[b], 24, { head: false, width: 2 })).join('')
+    + V.map(v => node(v, P[v], 22) + label(PAPER[v], LAB[v][0], LAB[v][1], { anchor: LAB[v][2], fs: 14, color: INK, weight: 600 })).join('')
+    + label('Belnap', 150, 176, { fs: 13 }) + label('の四値', 150, 193, { fs: 13 }));
+  const order = col(10, h2('上下の関係'), hasse, note(`線で結んだ上の値が大きい。${mono('andLet', 14)} は 2 つの値から下へたどって出会う値、${mono('orLet', 14)} は上へたどって出会う値。<b>2 と 3 は上下が決まらない。</b>`, 300));
+
+  const at23 = { mark: (a, b) => (a === 2 && b === 3) || (a === 3 && b === 2) };
+  return page({
+    title: '先行する六値論理　証拠と真理の論理 LET_K⁺',
+    sub: 'Coniglio・Rodrigues（2023）。値は、肯定の証拠・否定の証拠・古典性（信頼できるか）の組。0〜5 への割り当ては解釈の一例',
+    body: row(40, col(10, h2('6 つの値と、3 つの成分'), `<div style="width: 660px">${evidence}</div>`), order)
+      + cols3(
+        block('andLet(a, b)', '連言', table2(S.andLet, at23), '太枠の 2 マスだけが、一列の and と違う。', '2 と 3 が出会うと、1（偽の証拠だけ）になる。'),
+        block('orLet(a, b)', '選言', table2(S.orLet, at23), '太枠の 2 マスだけが、一列の or と違う。', '2 と 3 が出会うと、4（真の証拠だけ）になる。'),
+        block('impliesLet(a, b)', '含意', table2(S.impliesLet), 'a が 3・4・5 なら、b がそのまま出る。', '3・4・5 は肯定の証拠がある値。ほかは 4 か 5。'))
+      + row(40, col(12, h2('1 つの値を取る演算'), table1([['notLet(x)', S.notLet], ['classical(x)', S.classical]], 130)),
+        `<div style="padding-top: 36px">${note(`${mono('notLet', 14)} は 2 つの証拠を入れ替える。0 と 5、1 と 4 が入れ替わり、<b>2 と 3 は動かない</b>（一列の ${mono('not', 14)} は 2 と 3 を入れ替える）。<br>${mono('classical', 14)} は、信頼できる値（0・5）なら 5、証拠だけの値なら 0。`, 440)}</div>`),
+    foot: '指定値（成り立つとみなす値）は、肯定の証拠がある 3・4・5。1〜4（F₀・n・b・T₀）だけを使うと Belnap の四値論理と同じ表になり、0 と 5（F・T）だけを使うと二値論理になる。',
+  });
+}
+
+// ---- 6. 環の演算と 2×3 ----
+function arithFig() {
+  const zeroDivisor = (a, b) => a !== 0 && b !== 0 && S.multiply(a, b) === 0;
+  const units = V.filter(x => safe(S.inverse)(x) != null);
+  assert.deepEqual(units, [1, 5]);
+  assert.deepEqual(V.filter(x => S.mod2(x) !== 0 && S.mod3(x) !== 0), units);
+  assert.deepEqual(V.filter(x => S.negate(x) === x), [0, 3]);
+  for (const k of V) assert.equal(V.some(x => S.multiply(k, x) === 1), units.includes(k));
+  for (const u of units) assert.equal(S.inverse(u), u);
+  for (const a of V) {
+    assert.equal(S.fromResidues(S.mod2(a), S.mod3(a)), a);
+    assert.equal(S.fromDigits(S.high(a), S.low(a)), a);
+    assert.equal(3 * S.high(a) + S.low(a), a);
+    for (const b of V) {
+      assert.equal(S.mod2(S.add(a, b)), (S.mod2(a) + S.mod2(b)) % 2);
+      assert.equal(S.mod3(S.add(a, b)), (S.mod3(a) + S.mod3(b)) % 3);
+      assert.equal(S.mod2(S.multiply(a, b)), (S.mod2(a) * S.mod2(b)) % 2);
+      assert.equal(S.mod3(S.multiply(a, b)), (S.mod3(a) * S.mod3(b)) % 3);
+      assert.equal(safe(S.divide)(a, b) != null, units.includes(b));
+    }
+  }
+  const pairs = (f, rowName, colName) => grid('92px repeat(3, 62px)',
+    cell(text(`${rowName}＼${colName}`, 13, SUB), PANEL) + [0, 1, 2].map(c => cell(mono(c, 15, INK, 600), PANEL)).join('')
+    + [0, 1].map(r => cell(mono(r, 15, INK, 600), PANEL) + [0, 1, 2].map(c => vcell(f(r, c))).join('')).join(''), 10);
+  return page({
+    title: '環の演算と 2×3',
+    sub: '6 で割った余りの計算。行が a、列が b。色と数は結果の値。「—」は値が決まらないマス',
+    body: cols3(
+      block('add(a, b)', '和', table2(S.add), '足して、6 で割った余り。', '1 を足すと、輪を 1 歩進む。'),
+      block('multiply(a, b)', '積', table2(S.multiply, { mark: zeroDivisor }), '太枠は、0 でない値どうしの積が 0 になるマス。', '2・3・4 の行には 1 が無い（逆数が無い）。'),
+      block('divide(a, b)', '商', table2(S.divide), '割れるのは 1 と 5 だけ。', '0 と、逆数の無い 2・3・4 では割れない。'))
+      + row(40,
+        col(12, h2('1 つの値を取る演算'), table1([['negate(x)', S.negate], ['inverse(x)', S.inverse], ['mod2(x)', S.mod2, true], ['mod3(x)', S.mod3, true], ['high(x)', S.high, true], ['low(x)', S.low, true]]),
+          note(`${mono('negate', 14)} で動かないのは 0 と 3。${mono('inverse', 14)} があるのは 1 と 5 で、どちらも自分自身が逆数。`, 500)),
+        col(28,
+          block('fromResidues(r2, r3)', '余りの組から値へ', pairs(S.fromResidues, 'r2', 'r3'), '2 で割った余りと、3 で割った余りの組。', '和・差・積は、余りごとの計算と一致する。<br>両方の余りが 0 でない値が、逆数のある 1 と 5。'),
+          block('fromDigits(high, low)', '桁の組から値へ', pairs(S.fromDigits, 'high', 'low'), mono('3 × high + low', 14, INK, 600), '値を、2 進 1 桁と 3 進 1 桁で書いたもの。'))),
+    foot: `6 は素数でない（6 = 2 × 3）ので、割り算はいつもできるわけではない。五値・七値ではどの値でも割れる。JavaScript の ${mono('+ − *', 14, SUB)} は 6 で割った余りにならないので、${mono('add', 14, SUB)}・${mono('subtract', 14, SUB)}・${mono('multiply', 14, SUB)} を使う。`,
+  });
+}
+
+// ---- 7. 平衡 6 進の桁との対応 ----
+function balancedFig() {
+  const D = [-3, -2, -1, 0, 1, 2, 3];
+  for (const x of V) {
+    assert.equal(S.fromLeft(S.toLeft(x)), x);
+    assert.equal(S.fromRight(S.toRight(x)), x);
+    assert.equal(S.toRight(x), S.toLeft(x) + 1);
+    assert.equal(S.toRight(S.not(x)), (0 - S.toLeft(x)));   // 符号の反転: 左寄せ → 右寄せ、番号は not
+  }
+  const empty = cell('', '#ffffff', 52, `box-shadow: inset 0 0 0 1px ${RULE}`);
+  const at = (d, from) => { const x = safe(from)(d); return x == null ? empty : cell(`<span style="display: inline-flex; align-items: center; gap: 8px">${dot(x)}${mono(x, 18, C[x].fg, 600)}</span>`, C[x].bg, 52); };
+  const side = (a, b) => cell(`<div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start"><b style="font-size: 14px">${a}</b>${text(b, 13, SUB)}</div>`, PANEL, 52, 'align-items: flex-start; padding-left: 16px');
+  const line = grid('210px repeat(7, 104px)',
+    side('桁', '0 の位置をそろえる') + D.map(d => cell(mono(num(d), 17, INK, 600), PANEL, 52, d === 0 ? MARK : '')).join('')
+    + side('左寄せの信号', '桁は −3〜2') + D.map(d => at(d, S.fromLeft)).join('')
+    + side('右寄せの信号', '桁は −2〜3') + D.map(d => at(d, S.fromRight)).join(''));
+  const flip = table1([['toLeft(x)', S.toLeft, true], ['反転した桁', x => (0 - S.toLeft(x)), true], ['fromRight(…)', x => S.fromRight((0 - S.toLeft(x)))], ['not(x)', S.not]], 130);
+  return page({
+    title: '平衡 6 進の桁との対応',
+    sub: 'balanced-radix の 6 進は、左寄せと右寄せの 2 つの信号を使う。どちらの桁も、小さい順に 0〜5 と数えた番号が値',
+    body: col(12, h2('桁と値', '色つきのマスの数が sext-logic の値'), line,
+        note(`同じ信号の中では、値の大小が桁の大小になる（${mono('min', 14)}・${mono('max', 14)} は桁の小・大）。同じ値でも、右寄せの桁は左寄せの桁より 1 大きい。`))
+      + row(40, col(12, h2('符号の反転', '左寄せの桁を反転すると、右寄せの桁になる'), flip),
+        `<div style="padding-top: 36px">${note(`左寄せの桁 ${mono('toLeft(x)', 14)} の符号を反転すると、−2〜3 の桁になる。これは右寄せの信号の桁で、その番号は ${mono('not(x)', 14)} と同じ。<br><b>符号の反転は、左寄せと右寄せを入れ替えたうえで、番号を not にする。</b>`, 420)}</div>`),
+    foot: `${mono('fromLeft', 14, SUB)}・${mono('toLeft', 14, SUB)}・${mono('fromRight', 14, SUB)}・${mono('toRight', 14, SUB)} は、桁と値を行き来するだけの関数。桁上げと複数桁の計算は balanced-radix の仕事で、実行時に balanced-radix は読み込まない。`,
+  });
+}
+
+// ---- 8. 6 つの値だからこそ ----
+function onlyFig() {
+  const serifCard = (title, inner) => card(col(16, serifH(title), inner), 480);
+  // 否定で動かない値が無い
+  const X = v => 40 + 72 * v;
+  let g = `<path d="M 220 8 L 220 138" fill="none" stroke="${SUB}" stroke-width="1.5" stroke-dasharray="6 6"></path>`;
+  for (const a of [0, 1, 2]) { const b = S.not(a), h = 34 + 30 * (2 - a); assert.equal(b, 5 - a); g += `<path d="M ${X(a)} 88 C ${X(a)} ${88 - h}, ${X(b)} ${88 - h}, ${X(b)} 88" fill="none" stroke="${INK}" stroke-width="1.5"></path>`; }
+  g += V.map(v => node(v, [X(v), 112], 20)).join('');
+  const noFixed = serifCard('否定で動かない値が無い', svg(440, 140, '0〜5 を一列に並べ、0 と 5、1 と 4、2 と 3 を弧で結んだ図。折り返しの軸は 2 と 3 の間にある', g)
+    + note(`${mono('not', 14)} は 2 と 3 の間を軸に折り返す。値が偶数個なので、軸の上に値が無い。三値・五値・七値には真ん中の値があり、否定で動かない。`));
+
+  // 何歩ずつ巡るか
+  const orbit = d => { const seen = [0]; for (let x = S.add(0, d); x !== 0; x = S.add(x, d)) seen.push(x); return seen; };
+  assert.deepEqual([1, 2, 3].map(d => orbit(d).length), [6, 3, 2]);
+  const H = ngon(6, 70, 62, 46);
+  const hex = (d, aria) => {
+    let s = '';
+    for (const a of V) { if (d === 3 && a > 2) continue; s += link(H[a], H[S.add(a, d)], 16, d === 3 ? { dash: true, head: false, color: SUB, width: 1.5 } : { color: d === 2 && a % 2 ? '#8a9096' : INK, width: 1.5 }); }
+    return svg(140, 124, aria, s + V.map(v => mini(v, H[v])).join(''));
+  };
+  const cap = (a, b) => `<div style="text-align: center; line-height: 22px"><b style="font-size: 14px">${a}</b><br>${text(b, 14, SUB)}</div>`;
+  const steps = serifCard('2 歩ずつだと 3 つ、3 歩ずつだと 2 つしか通らない', `<div style="display: flex; justify-content: space-between">${[
+    col(6, hex(1, '1 歩ずつ進むと、0 から 5 までの 6 つすべてを巡る'), cap('1 歩ずつ', '6 つすべて')),
+    col(6, hex(2, '2 歩ずつ進むと、0・2・4 と 1・3・5 の 2 組に分かれる'), cap('2 歩ずつ', '3 つの輪が 2 組')),
+    col(6, hex(3, '3 歩ずつ進むと、0 と 3、1 と 4、2 と 5 の 3 組に分かれる'), cap('3 歩ずつ', '正反対の組が 3 組'))].join('')}</div>`);
+
+  // 割れない値
+  const inv = k => { const r = safe(S.inverse)(k); return r == null ? cell(text('無い', 14, SUB), GREY.bg, 40) : vcell(r); };
+  const times = grid('80px repeat(6, 42px) 80px', cell(mono('x', 14, SUB), PANEL) + V.map(v => cell(hchip(v), PANEL)).join('') + cell(text('逆数', 14, SUB), PANEL)
+    + [1, 2, 3, 4, 5].map(k => cell(mono(`${k} × x`, 14, INK, 600), PANEL) + V.map(x => vcell(S.multiply(k, x), 40, S.multiply(k, x) === 1)).join('') + inv(k)).join(''), 10);
+  const noDivide = serifCard('2・3・4 では割れない', times + note('太枠は積が 1 になるマス。2・3・4 の行には 1 が無いので、逆数が無い。6 = 2 × 3 で、6 が素数でないから起きる。'));
+
+  // 総当たり
+  const all = V.flatMap(a => V.filter(b => b > a).map(b => [a, b])), decided = all.filter(([a, b]) => S.advantage(a, b) !== 0);
+  assert.equal(all.length, 15); assert.equal(decided.length, 12);
+  const big = s => `<span style="font-family: ${SERIF}; font-size: 34px; line-height: 40px; font-weight: 600">${s}</span>`;
+  const sum = (n, per, tail) => `<div style="display: flex; align-items: baseline; gap: 8px; white-space: nowrap">${big(n)}${text('組 ÷ 6 ＝', 15)}${big(per)}${text('勝', 15)}<span style="margin-left: 10px">${text(tail, 14, SUB)}</span></div>`;
+  const tournament = serifCard('引き分け無しでは、勝ち数をそろえられない', col(10, sum(all.length, all.length / 6, '半端になる'), sum(decided.length, decided.length / 6, '正反対の 3 組を互角にする'),
+    note(`違う 2 つの値の組は 15 組。正反対の 3 組を互角にすると、どの値も 2 勝 2 敗 1 分になる（${mono('advantage', 14)}）。五値・七値では、互角なしで同じ数だけ勝てる。`)));
+
+  return page({
+    title: '6 つの値だからこそ成り立つこと',
+    sub: '値の数が 6（偶数で、2 × 3）だから起きること。どれも実装を総当たりで確かめている',
+    body: stretch(noFixed, steps) + stretch(noDivide, tournament),
+    foot: '6 つの値は、2 つの値と 3 つの値の組にも過不足なく分かれる（環の演算と 2×3 の図）。Łukasiewicz の演算で閉じる部分は、両端の {0, 5} か全体かのどちらかだけになる。',
+  });
+}
+
+// ---- 9. 歩数と R・G・B の点灯 ----
+function lightsFig() {
+  // 光の六色の、R・G・B の点灯（docs/OPERATIONS.md の表）
+  const RGB = [[1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1], [1, 0, 1]], CH = [['R', C[0].dot], ['G', C[2].dot], ['B', C[4].dot]];
+  const lit = x => RGB[x].reduce((n, z) => n + z, 0), changed = (x, y) => RGB[x].map((z, i) => z !== RGB[y][i]);
+  for (const x of V) {
+    assert.equal(changed(x, S.add(x, 1)).filter(Boolean).length, 1);
+    assert.equal(lit(S.add(x, 2)), lit(x));
+    assert.ok(changed(x, S.opposite(x)).every(Boolean));
+    assert.deepEqual([1, 2, 3].map(d => S.advantage(x, S.add(x, d))), [1, 1, 0]);
+  }
+  assert.equal(S.not(S.RED), S.MAGENTA); assert.equal(S.opposite(S.RED), S.CYAN);
+  const lamps = (x, ring = []) => `<div style="display: flex; gap: 6px">${CH.map(([ch, colour], i) => `<span style="box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: 13px; font-weight: 600; ${RGB[x][i] ? `background: ${colour}; color: #ffffff;` : 'background: #ffffff; border: 1.5px solid #c3c7cc; color: #8a9096;'} ${ring[i] ? `outline: 2px solid ${INK}; outline-offset: 1px` : ''}">${ch}</span>`).join('')}</div>`;
+  const of = (x, ring) => cell(`<span style="display: inline-flex; align-items: center; gap: 7px">${dot(x)}${mono(x, 16, INK, 600)}${text(色[x], 14)}</span>${lamps(x, ring)}`, C[x].bg, 86, 'gap: 8px');
+  const side = (a, b, r) => cell(`<div style="display: flex; flex-direction: column; gap: 3px; align-items: flex-start"><b style="font-size: 14px; white-space: nowrap">${a}</b>${text(b, 14, SUB)}${r == null ? '' : `<span style="margin-top: 2px; padding: 0 10px; border-radius: 6px; background: ${tone(r).bg}; font-size: 13px; line-height: 22px; color: ${tone(r).fg}; font-weight: 600">${r ? 'x が有利' : '互角'}</span>`}</div>`, PANEL, 86, 'align-items: flex-start; padding-left: 16px');
+  const table = grid('232px repeat(6, 126px)',
+    side('x', 'R・G・B の点灯') + V.map(x => of(x)).join('')
+    + side(`1 歩先　${mono('add(x, 1)', 13, INK, 600)}`, '点灯が 1 つだけ変わる（黒枠）', 1) + V.map(x => of(S.add(x, 1), changed(x, S.add(x, 1)))).join('')
+    + side(`2 歩先　${mono('add(x, 2)', 13, INK, 600)}`, '点灯の数が同じ', 1) + V.map(x => of(S.add(x, 2))).join('')
+    + side(`3 歩先　${mono('opposite(x)', 13, INK, 600)}`, 'すべて反転した補色', 0) + V.map(x => of(S.opposite(x))).join(''));
+  return page({
+    title: '歩数と R・G・B の点灯（解釈の一例）',
+    sub: '値を光の六色と読んだときの、1 歩先・2 歩先・3 歩先。それぞれの列は、いちばん上の x から見た相手',
+    body: table,
+    foot: `2 歩先どうしは、赤 → 緑 → 青 → 赤（1 つ点灯）と、黄 → シアン → マゼンタ → 黄（2 つ点灯）の 2 つの三すくみになる。色は値の読み方の一例で、有利・不利は設計上の約束。${mono('not', 14, SUB)} は補色ではない（赤の ${mono('not', 14, SUB)} はマゼンタ、${mono('opposite', 14, SUB)} はシアン）。`,
+  });
+}
+
+// ---- 10. 値の読み方（六曜、ほかのすくみの案、名前の候補）----
+function readingsFig() {
+  const 六曜 = ['先勝', '友引', '先負', '仏滅', '大安', '赤口'];
+  // 旧暦の月 m・日 j の六曜は (m + j − 2) を 6 で割った余り。add で書くと、月の分と日の分を足したもの
+  const day = (m, j) => S.add((m - 1) % 6, (j - 1) % 6);
+  for (let m = 1; m <= 12; m++) for (let j = 1; j <= 30; j++) assert.equal(day(m, j), (m + j - 2) % 6);
+  assert.equal(day(1, 1), 0); assert.equal(day(2, 1), 1); assert.equal(S.add(5, 1), 0);
+  const named = x => cell(`<span style="display: inline-flex; align-items: center; gap: 6px">${dot(x)}${mono(x, 15, INK, 600)}${text(六曜[x], 14)}</span>`, C[x].bg, 40);
+  const DAYS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const calendar = grid('128px repeat(8, 107px)', cell(text('月＼日', 13, SUB), PANEL) + DAYS.map(j => cell(text(`${j} 日`, 14), PANEL)).join('')
+    + [1, 2, 3, 4, 5, 6].map(m => cell(text(`${m} 月・${m + 6} 月`, 14), PANEL) + DAYS.map(j => named(day(m, j))).join('')).join(''), 10);
+
+  // docs/OPERATIONS.md「ほかのすくみの案」と同じ式
+  const three = (a, b) => [0, 0, 1, 0, -1, 0][S.relation(a, b)];
+  const five = (a, b) => (a === 5 || b === 5 || a === b ? 0 : [0, -1, 1, -1, 1][(b - a + 5) % 5]);
+  const tally = (f, a) => [1, -1, 0].map(r => V.filter(b => b !== a && f(a, b) === r).length);
+  for (const a of V) { assert.deepEqual(tally(three, a), [1, 1, 3]); assert.deepEqual(tally(five, a), a === 5 ? [0, 0, 5] : [2, 2, 1]); }
+  const tones = f => table2(f, { show: (r, h) => tcell(r, h) });
+
+  const NAMES = [['六界・六大', '地 水 火 風 空 識', '『界分別経』、空海『即身成仏義』の列挙順'], ['六府', '水 火 金 木 土 穀', '『春秋左氏伝』文公七年の列挙順'], ['六気', '陰 晦 風 雨 明 陽', '『春秋左氏伝』昭公元年。not で対が入れ替わる並べ方'],
+    ['六方（立体）', '東 南 上 下 北 西', '『尸迦羅越六方礼経』。not で対が入れ替わる並べ方'], ['平面の六方向', '東 南東 南西 西 北西 北東', '正六角形のマスの隣。六色の色相と同じ向き']];
+  const names = grid('150px repeat(6, 76px) 1fr', cell(text('読み方', 13, SUB), PANEL) + V.map(v => cell(hchip(v), PANEL)).join('') + cell(text('並びの由来', 13, SUB), PANEL)
+    + NAMES.map(([n, xs, from]) => cell(text(n, 14), PANEL) + xs.split(' ').map(x => cell(text(x, 15), '#ffffff', 40, `box-shadow: inset 0 0 0 1px ${RULE}`)).join('')
+      + cell(text(from, 13, SUB), '#ffffff', 40, `align-items: flex-start; padding-left: 14px; box-shadow: inset 0 0 0 1px ${RULE}`)).join(''), 10);
+
+  return page({
+    title: '値の読み方（解釈の一例）',
+    sub: 'パッケージが定めているのは、0〜5 の値と演算の結果だけ。ここにある読み方は、どれも関数にしていない',
+    body: col(12, h2('六曜として使う', '日送りは add。翌日は add(x, 1)'), calendar,
+        note('旧暦の月 m と日 j の六曜は、(m + j − 2) を 6 で割った余り。同じ月の中では 1 日ごとに 1 歩進み、赤口（5）の翌日は先勝（0）。月が変わると、朔日はその月の配当から数え直す。'))
+      + row(41,
+        block('3＋3', '三すくみが 2 組', tones(three), '同じ組の中で、2 歩先に有利。', '組は 0・2・4 と 1・3・5。別の組とは互角。'),
+        block('1＋5', '五行と、中心の中立', tones(five), '0〜4 は、quint-logic の勝敗と同じ。', '5 はどの値とも互角。'),
+        col(12, h2('表の読み方'), col(6, toneKey(1, 'a が有利'), toneKey(0, '互角'), toneKey(-1, 'b が有利')),
+          note(`行が a、列が b。パッケージの ${mono('advantage', 14)} とは別の決め方で、どちらも関数にはしていない。`, 306)))
+      + col(12, h2('名前の候補', '名前の並びを借りているだけで、演算は割り当てていない'), names),
+    foot: '六曜の並びは、国立国会図書館「日本の暦」による。名前の候補の由来と、すくみの表の式は docs/OPERATIONS.md「値の読み方（解釈の一例）」にある。旧暦の月日を求めることは、このパッケージの外の仕事。',
+  });
+}
+
 export const figures = {
   SextNames: { title: 'SextNames', png: 'names.png', html: namesFig() },
   SextRing: { title: 'SextRing', png: 'ring.png', html: ringFig() },
+  SextChain: { title: 'SextChain', png: 'chain_logic.png', html: chainFig() },
+  SextSystems: { title: 'SextSystems', png: 'chain_systems.png', html: systemsFig() },
+  SextLet: { title: 'SextLet', png: 'let.png', html: letFig() },
+  SextArith: { title: 'SextArith', png: 'arithmetic.png', html: arithFig() },
+  SextBalanced: { title: 'SextBalanced', png: 'balanced.png', html: balancedFig() },
+  SextOnlySix: { title: 'SextOnlySix', png: 'only_six.png', html: onlyFig() },
+  SextLights: { title: 'SextLights', png: 'lights.png', html: lightsFig() },
+  SextReadings: { title: 'SextReadings', png: 'readings.png', html: readingsFig() },
 };

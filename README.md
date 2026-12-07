@@ -115,6 +115,8 @@ JavaScript は文字列や真偽値を数に変換しません。`-0` は `0` �
 <details>
 <summary><b>一列の論理</b>　<code>not</code>・<code>and</code>・<code>or</code>・<code>nand</code>・<code>nor</code>・<code>xor</code> の表と例</summary>
 
+![一列の論理。not の表と、and・or・nand・nor・xor の 6×6 の表](docs/design/images/chain_logic.png)
+
 0 < 1 < 2 < 3 < 4 < 5 の並びの上の論理です。読み方の一例として、0 が偽、5 が真、その間が 4 段階の中間です。
 
 | x | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -138,6 +140,8 @@ median(0, 5, 3); // 3: 3 つの値の真ん中
 
 <details>
 <summary><b>含意と、ほかの体系の演算</b>　Kleene・Łukasiewicz・Gödel・Sugihara の六値版</summary>
+
+![含意の 4 通り（implies・impliesLukasiewicz・impliesGodel・impliesSugihara）と、andLukasiewicz・orLukasiewicz の表。a = 2、b = 1 のマスに枠がある](docs/design/images/chain_systems.png)
 
 含意は 4 種類あり、関数の名前で選びます。
 
@@ -164,6 +168,8 @@ orLukasiewicz(4, 3);      // 5: 5 で止まる足し算
 <details>
 <summary><b>先行する六値論理との対応</b>　証拠と真理の論理 LET_K⁺、Belnap の四値</summary>
 
+![証拠と真理の論理 LET_K⁺。6 つの値の肯定の証拠・否定の証拠・古典性、上下の関係、andLet・orLet・impliesLet・notLet・classical の表](docs/design/images/let.png)
+
 Coniglio・Rodrigues（2023）の LET_K⁺ は、肯定の証拠・否定の証拠・古典性（信頼できるか）の組で値を決める六値論理です。このパッケージでは、F・F₀・n・b・T₀・T を 0〜5 に割り当てています。割り当ては解釈の一例です。
 
 ```js
@@ -184,6 +190,8 @@ impliesLet(BOTH, FALSE0); // 1
 
 <details>
 <summary><b>環の演算と 2×3</b>　6 で割った余りの計算。割り算は 1 と 5 だけ</summary>
+
+![環の演算。add・multiply・divide の表、negate・inverse と余り・桁の表、余りの組と桁の組から値に戻す表](docs/design/images/arithmetic.png)
 
 ```js
 add(4, 5);          // 3
@@ -209,6 +217,8 @@ fromDigits(1, 2);   // 5: 3 × 1 + 2
 <details>
 <summary><b>平衡 6 進の桁との対応</b>　balanced-radix の左寄せ・右寄せの桁</summary>
 
+![平衡 6 進の桁との対応。0 の位置をそろえた左寄せと右寄せの桁と値、符号の反転で左寄せが右寄せになり番号が not になる表](docs/design/images/balanced.png)
+
 [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の 6 進は、左寄せ（桁が −3〜2）と右寄せ（桁が −2〜3）の 2 つの信号を使います。どちらの桁も、小さい順に 0〜5 と数えた番号が sext-logic の値です。
 
 ```js
@@ -225,6 +235,8 @@ toRight(0);    // -2
 <details>
 <summary><b>6 つの値だからこそ</b>　5 つや 7 つの値には無い形</summary>
 
+![6 つの値だからこそ成り立つこと。否定で動かない値が無い、2 歩ずつ・3 歩ずつの巡り方、2・3・4 では割れない、引き分け無しでは勝ち数をそろえられない](docs/design/images/only_six.png)
+
 - **否定で動かない値が無い。** 値が偶数個だからです。
 - **割り算ができない値がある。** 6 = 2 × 3 なので、2・3・4 は 0 でないのに逆数を持ちません。
 - **2 つの値と 3 つの値の組に分かれる。** 余りの組でも桁の組でも、6 つの値は 2 × 3 の組に過不足なく対応します。
@@ -239,6 +251,8 @@ toRight(0);    // -2
 <summary><b>輪の演算（光の六色の名前による読み方）</b>　歩数・補色・相性</summary>
 
 値を 1 を足す向きに輪に並べます。名前は光の六色（赤・黄・緑・シアン・青・マゼンタ）から借りています。色は読み方の一例で、有利・不利は設計上の約束です。
+
+![解釈の一例。光の六色の R・G・B の点灯と、1 歩先・2 歩先・3 歩先の相手。1 歩先は点灯が 1 つ変わり、2 歩先は点灯の数が同じ、3 歩先はすべて反転する](docs/design/images/lights.png)
 
 ```js
 relation(RED, BLUE);       // 4: 赤から青へ 4 歩
@@ -261,6 +275,8 @@ advantage(not(RED), not(GREEN)); // -1: 否定は有利と不利を入れ替え�
 <summary><b>値の読み方（解釈の一例）</b>　ほかのすくみの案、六曜、名前の候補</summary>
 
 パッケージが定めているのは、0〜5 の値と演算の結果だけです。次の読み方は、どれも解釈の一例です。
+
+![解釈の一例。六曜の月と日の表、ほかのすくみの案（3＋3 と 1＋5）の表、名前の候補](docs/design/images/readings.png)
 
 #### 六曜として使う
 
