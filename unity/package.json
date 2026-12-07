@@ -2,7 +2,7 @@
   "name": "com.radiann-kswg.sext-logic",
   "version": "0.1.0",
   "displayName": "Sext Logic",
-  "description": "Six-valued logic on the values 0..5: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms), the six-valued logic of evidence and truth LET_K+, and arithmetic mod 6 with its 2 x 3 decomposition.",
+  "description": "Six-valued logic on the values 0..5: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms), the six-valued logic of evidence and truth LET_K+, and arithmetic mod 6 with its 2 x 3 decomposition, with the six colours of light as one reading of the values.",
   "author": {
     "name": "radiann-kswg"
   },
