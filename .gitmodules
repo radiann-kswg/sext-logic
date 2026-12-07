@@ -1,0 +1,6 @@
+[submodule "radix"]
+	path = radix
+	url = https://github.com/radiann-kswg/balanced-radix.git
+[submodule "quadit"]
+	path = quadit
+	url = https://github.com/radiann-kswg/quadit-logic.git

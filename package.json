@@ -8,7 +8,7 @@
     "js/sext.js"
   ],
   "scripts": {
-    "test": "node --test tests/sext.test.js tests/vectors.test.js tests/sext-eval.test.js"
+    "test": "node --test tests/sext.test.js tests/vectors.test.js tests/sext-eval.test.js tests/siblings.test.js"
   },
   "license": "MIT",
   "repository": {
