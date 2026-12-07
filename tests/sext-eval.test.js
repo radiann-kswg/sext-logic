@@ -31,6 +31,15 @@ test('evaluates the LET connectives and the 2 x 3 functions', () => {
   equal(value('fromDigits(high(4), low(4))'), 4);
 });
 
+test('reads the colour names and the ring operations', () => {
+  equal(value('advantage(赤, green)'), 1);
+  equal(value('相性(red, シアン)'), 0);
+  equal(value('advantage(RED, magenta)'), -1);
+  equal(value('補色(red)'), 3);
+  equal(value('関係(blue, yellow)'), 3);
+  deepEqual(valueTable('advantage(a, 緑)').rows.map(row => row.result), [1, 1, 0, -1, -1, 0]);
+});
+
 test('enumerates unassigned variables over 0 to 5', () => {
   const { variables, rows } = valueTable('a + b', { a: 3 });
   deepEqual(variables, ['b']);

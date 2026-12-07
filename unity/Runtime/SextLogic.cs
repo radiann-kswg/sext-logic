@@ -1,29 +1,32 @@
 namespace RadianN.Logic
 {
-    /// <summary>The six values 0..5 of the logic. The member names are the numbers; what the values stand for is not fixed by the package.</summary>
+    /// <summary>
+    /// The six values 0..5 of the logic. The member names borrow the six colours of light, one example
+    /// reading of the values (used by Relation, Opposite and Advantage); the operations are defined on the numbers.
+    /// </summary>
     public enum Sext
     {
-        Zero = 0,
-        One = 1,
-        Two = 2,
-        Three = 3,
-        Four = 4,
-        Five = 5
+        Red = 0,
+        Yellow = 1,
+        Green = 2,
+        Cyan = 3,
+        Blue = 4,
+        Magenta = 5
     }
 
     /// <summary>
     /// Names of the six values in an earlier six-valued logic (Coniglio and Rodrigues, 2023: F, F0, n, b, T0, T of LET_K+).
     /// One example reading; the values are the same as the numbers. Kept out of the enum so that
-    /// Sext.ToString() still gives the number names.
+    /// Sext.ToString() still gives the colour names.
     /// </summary>
     public static class SextTruth
     {
-        public const Sext False = Sext.Zero;
-        public const Sext False0 = Sext.One;
-        public const Sext Neither = Sext.Two;
-        public const Sext Both = Sext.Three;
-        public const Sext True0 = Sext.Four;
-        public const Sext True = Sext.Five;
+        public const Sext False = (Sext)0;
+        public const Sext False0 = (Sext)1;
+        public const Sext Neither = (Sext)2;
+        public const Sext Both = (Sext)3;
+        public const Sext True0 = (Sext)4;
+        public const Sext True = (Sext)5;
     }
 
     public static class SextLogic
@@ -89,7 +92,7 @@ namespace RadianN.Logic
         /// <summary>Goedel implication: Five when left is at most right, otherwise right.</summary>
         public static Sext ImpliesGodel(this Sext left, Sext right)
         {
-            return Check(left, "left") <= Check(right, "right") ? Sext.Five : right;
+            return Check(left, "left") <= Check(right, "right") ? (Sext)5 : right;
         }
         /// <summary>
         /// Implication of the six-element Sugihara chain (-3, -2, -1, 1, 2, 3 counted as 0..5):
@@ -205,6 +208,20 @@ namespace RadianN.Logic
             int z = Snapshots[Check(left, "left")], w = Snapshots[Check(right, "right")];
             int z1 = z >> 2, z2 = z >> 1 & 1, z3 = z & 1, w1 = w >> 2, w2 = w >> 1 & 1, w3 = w & 1;
             return FromSnapshot((1 - z1) | w1, z1 & w2, (z1 & w2 & w3) | (z2 & z3) | (w1 & w3));
+        }
+
+        // Ring operations: the values on a ring in the direction of adding 1, decided by how many steps apart.
+        // The six colours of light are one reading; who has the advantage is a convention of this package.
+
+        /// <summary>Steps from left to right around the ring: right - left (mod 6).</summary>
+        public static int Relation(this Sext left, Sext right) { return (Check(right, "right") - Check(left, "left") + 6) % 6; }
+        /// <summary>Three steps ahead, the opposite side of the ring (the complementary colour). Twice gives the value back.</summary>
+        public static Sext Opposite(this Sext value) { return (Sext)((Check(value, "value") + 3) % 6); }
+        /// <summary>1 when right is one or two steps ahead (left has the advantage), -1 when four or five (right has it), 0 for the same value and for opposites (even).</summary>
+        public static int Advantage(this Sext left, Sext right)
+        {
+            int d = left.Relation(right);
+            return d == 0 || d == 3 ? 0 : d < 3 ? 1 : -1;
         }
     }
 }

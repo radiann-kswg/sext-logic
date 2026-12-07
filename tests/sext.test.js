@@ -8,6 +8,7 @@ import {
   add, subtract, negate, multiply, inverse, divide,
   mod2, mod3, fromResidues, high, low, fromDigits, fromLeft, toLeft, fromRight, toRight,
   notLet, classical, andLet, orLet, impliesLet,
+  RED, YELLOW, GREEN, CYAN, BLUE, MAGENTA, relation, opposite, advantage,
 } from '@radiann-kswg/sext-logic';
 
 const states = [0, 1, 2, 3, 4, 5];
@@ -201,10 +202,44 @@ test('LET differs from the chain logic only where NEITHER meets BOTH', () => {
   }
 });
 
+// 輪の演算。名前は光の六色（docs/DESIGN.md「光の六色と平面の六方向」）
+test('ring operations: steps, opposites and the advantage of the six colours', () => {
+  deepEqual([RED, YELLOW, GREEN, CYAN, BLUE, MAGENTA], states);
+  deepEqual(table(advantage), [
+    [0, 1, 1, 0, -1, -1],
+    [-1, 0, 1, 1, 0, -1],
+    [-1, -1, 0, 1, 1, 0],
+    [0, -1, -1, 0, 1, 1],
+    [1, 0, -1, -1, 0, 1],
+    [1, 1, 0, -1, -1, 0],
+  ]);
+  deepEqual([advantage(RED, YELLOW), advantage(RED, GREEN), advantage(RED, CYAN), opposite(RED)], [1, 1, 0, CYAN]);
+  const rgb = [0b100, 0b110, 0b010, 0b011, 0b001, 0b101];                  // R・G・B の点灯
+  const count = bits => [4, 2, 1].filter(bit => bits & bit).length;
+  const lit = x => count(rgb[x]);
+  for (const a of states) {
+    deepEqual(states.map(b => advantage(a, b)).sort(), [-1, -1, 0, 0, 1, 1]); // 自分を除くと 2 勝 2 敗 1 分
+    equal(opposite(a), add(a, 3));
+    equal(opposite(opposite(a)), a);
+    equal(rgb[opposite(a)], rgb[a] ^ 0b111);                               // 補色は全成分の反転
+    equal(count(rgb[a] ^ rgb[add(a, 1)]), 1);                              // 1 歩で変わるのは 1 成分だけ
+    equal(lit(a) + lit(add(a, 1)), 3);                                     // 1 灯と 2 灯が交互に並ぶ
+    equal(lit(add(a, 2)), lit(a));                                         // 2 歩先は点灯数が同じ（三すくみが 2 組）
+    for (const b of states) {
+      equal(relation(a, b), subtract(b, a));
+      equal(add(a, relation(a, b)), b);
+      equal(advantage(b, a), 0 - advantage(a, b));
+      equal(advantage(add(a, 1), add(b, 1)), advantage(a, b));             // 輪を回しても変わらない
+      equal(advantage(not(a), not(b)), 0 - advantage(a, b));               // 鏡映は有利・不利を入れ替える
+      equal(advantage(a, b) === 0, a === b || b === opposite(a));
+    }
+  }
+});
+
 test('rejects anything other than the integers 0 to 5', () => {
-  const unary = [mirror, negate, inverse, mod2, mod3, high, low, toLeft, toRight, notLet, classical];
+  const unary = [mirror, negate, inverse, mod2, mod3, high, low, toLeft, toRight, notLet, classical, opposite];
   const binary = [min, max, nand, nor, xor, xnor, implies, impliesLukasiewicz, andLukasiewicz, orLukasiewicz,
-    impliesGodel, impliesSugihara, add, subtract, multiply, divide, andLet, orLet, impliesLet];
+    impliesGodel, impliesSugihara, add, subtract, multiply, divide, andLet, orLet, impliesLet, relation, advantage];
   const fromInts = [fromResidues, fromDigits, fromLeft, fromRight];
   equal(new Set([...unary, ...binary, ...fromInts, median]).size, new Set(Object.values(S).filter(f => typeof f === "function")).size);
   for (const input of [undefined, null, true, -1, 6, 1.5, '1', NaN, Infinity, 1n, {}, [1]]) {

@@ -1,6 +1,8 @@
 // 値は 0〜5 の 6 つの整数。名前は読み方の一例で、どれも同じ値の定数。
 // 先行する六値論理の名前（Coniglio・Rodrigues 2023 の LET_K⁺ の F・F₀・n・b・T₀・T）。
 export const FALSE = 0, FALSE0 = 1, NEITHER = 2, BOTH = 3, TRUE0 = 4, TRUE = 5;
+// 光の六色の名前（輪の演算 relation・opposite・advantage の読み方）。
+export const RED = 0, YELLOW = 1, GREEN = 2, CYAN = 3, BLUE = 4, MAGENTA = 5;
 
 function sext(value) {
   if (!Number.isInteger(value) || value < 0 || value > 5) {
@@ -97,3 +99,12 @@ export function impliesLet(a, b) {
   const [z1, z2, z3] = snapshot(a), [w1, w2, w3] = snapshot(b);
   return value((1 - z1) | w1, z1 & w2, (z1 & w2 & w3) | (z2 & z3) | (w1 & w3));
 }
+
+// 輪の演算: 値を 1 を足す向きの輪に並べ、何歩離れているかで決める。
+// 光の六色（赤・黄・緑・シアン・青・マゼンタ）は読み方の一例で、有利・不利は設計上の約束。
+// a から b へ進む歩数 b − a（mod 6）
+export function relation(a, b) { return (sext(b) - sext(a) + 6) % 6; }
+// 3 歩先（輪の正反対。六色では補色）。2 回で元に戻る
+export function opposite(x) { return (sext(x) + 3) % 6; }
+// 相性: b が 1・2 歩先なら 1（a が有利）、4・5 歩先なら −1（b が有利）、同じ値と 3 歩先は 0（互角）
+export function advantage(a, b) { return [0, 1, 1, 0, -1, -1][relation(a, b)]; }

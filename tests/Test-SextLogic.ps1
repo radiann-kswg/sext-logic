@@ -48,7 +48,8 @@ namespace RadianN.Logic
             for (int i = 0; i < 6; i++)
                 if ((int)names[i] != i) throw new System.Exception("LET names failed");
             if (SextTruth.True.NotLet() != SextTruth.False || SextTruth.Neither.AndLet(SextTruth.Both) != SextTruth.False0
-                || Sext.Five.ToString() != "Five" || Sext.Two.And(Sext.Three) != Sext.Two)
+                || Sext.Magenta.ToString() != "Magenta" || (int)Sext.Cyan != 3 || Sext.Green.And(Sext.Cyan) != Sext.Green
+                || Sext.Red.Advantage(Sext.Green) != 1 || Sext.Red.Advantage(Sext.Cyan) != 0 || Sext.Red.Opposite() != Sext.Cyan)
                 throw new System.Exception("named values failed");
             return count;
         }

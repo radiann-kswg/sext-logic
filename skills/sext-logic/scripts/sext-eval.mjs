@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Evaluate a six-valued (0..5, mod 6) expression with the package's own functions.
-// Usage: node sext-eval.mjs "<expression>" [name=0..5|false..true ...] [--json]
+// Usage: node sext-eval.mjs "<expression>" [name=0..5|false..true|red..magenta ...] [--json]
 // Variables left unassigned are enumerated as a table over 0..5.
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +10,10 @@ const MAX_FREE_VARIABLES = 3;
 const STATES = [0, 1, 2, 3, 4, 5];
 // The words are the values of LET_K+ (F, F0, n, b, T0, T), one reading of the same integers.
 const WORDS = ['false', 'false0', 'neither', 'both', 'true0', 'true'];
-const VALUES = Object.fromEntries(STATES.flatMap(x => [[String(x), x], [WORDS[x], x]]));
+// The six colours of light name the same integers for the ring operations.
+const COLOURS = ['red', 'yellow', 'green', 'cyan', 'blue', 'magenta'];
+const 色 = ['赤', '黄', '緑', 'シアン', '青', 'マゼンタ'];
+const VALUES = Object.fromEntries(STATES.flatMap(x => [String(x), WORDS[x], COLOURS[x], 色[x]].map(word => [word, x])));
 // Conversions to and from the signed digits of balanced senary are left out: an expression has no negative numbers.
 const LEFT_OUT = ['fromLeft', 'toLeft', 'fromRight', 'toRight'];
 // Every other function of the package by its own name (case-insensitive), plus the Japanese names.
@@ -19,6 +22,7 @@ const FUNCTIONS = {
     .map(name => [name.toLowerCase(), name])),
   否定: 'not', 論理積: 'and', 論理和: 'or', 含意: 'implies', 中央値: 'median', 小: 'min', 大: 'max', 鏡映: 'mirror',
   和: 'add', 差: 'subtract', 積: 'multiply', 商: 'divide', 反数: 'negate', 逆数: 'inverse',
+  関係: 'relation', 補色: 'opposite', 相性: 'advantage',
 };
 const INFIX = { '+': sext.add, '-': sext.subtract, '*': sext.multiply };
 
@@ -122,7 +126,7 @@ function parseAssignment(text) {
   const match = /^([\p{L}_][\p{L}\p{N}_]*)=(.*)$/u.exec(text);
   const value = match?.[2].toLowerCase();
   if (!match || !Object.hasOwn(VALUES, value) || Object.hasOwn(VALUES, match[1].toLowerCase())) {
-    throw new SextSyntaxError(`Invalid assignment "${text}" (use name=0..5 or false, false0, neither, both, true0, true)`);
+    throw new SextSyntaxError(`Invalid assignment "${text}" (use name=0..5, false..true or red..magenta)`);
   }
   return [match[1], VALUES[value]];
 }
@@ -131,13 +135,15 @@ function main(argv) {
   const json = argv.includes('--json');
   const args = argv.filter(arg => arg !== '--json');
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
-    console.log('Usage: node sext-eval.mjs "<expression>" [name=0..5|false..true ...] [--json]');
-    console.log('Values: 0 false, 1 false0, 2 neither, 3 both, 4 true0, 5 true. Infix: + - * (mod 6), parentheses.');
+    console.log('Usage: node sext-eval.mjs "<expression>" [name=0..5|false..true|red..magenta ...] [--json]');
+    console.log('Values: 0 false 赤 red, 1 false0 黄 yellow, 2 neither 緑 green, 3 both シアン cyan, 4 true0 青 blue, 5 true マゼンタ magenta.');
+    console.log('Infix: + - * (mod 6), parentheses.');
     console.log('Functions: not 否定, and 論理積, or 論理和, nand, nor, xor, xnor, implies 含意, median 中央値,');
     console.log('           min 小, max 大, mirror 鏡映, impliesLukasiewicz, andLukasiewicz, orLukasiewicz,');
     console.log('           impliesGodel, impliesSugihara, notLet, andLet, orLet, impliesLet, classical,');
     console.log('           add 和, subtract 差, negate 反数, multiply 積, inverse 逆数, divide 商 (— where undefined),');
-    console.log('           mod2, mod3, fromResidues, high, low, fromDigits.');
+    console.log('           mod2, mod3, fromResidues, high, low, fromDigits,');
+    console.log('           relation 関係, opposite 補色, advantage 相性 (1, 0 or -1).');
     return args.length === 0 ? 2 : 0;
   }
   try {
