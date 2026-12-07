@@ -1,0 +1,15 @@
+{
+  "name": "sext-logic",
+  "description": "Six-valued logic plugin by radiann-kswg",
+  "owner": {
+    "name": "radiann-kswg",
+    "url": "https://github.com/radiann-kswg"
+  },
+  "plugins": [
+    {
+      "name": "sext-logic",
+      "source": "./",
+      "description": "Six-valued logic on the values 0..5: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms), the six-valued logic of evidence and truth LET_K+, and arithmetic mod 6 with its 2 x 3 decomposition, with the six colours of light as one reading of the values, for JavaScript, Unity C# and .NET C#."
+    }
+  ]
+}

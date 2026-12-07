@@ -1,0 +1,24 @@
+{
+  "name": "sext-logic",
+  "displayName": "Sext Logic",
+  "version": "0.1.0",
+  "description": "Six-valued logic on the values 0..5: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms), the six-valued logic of evidence and truth LET_K+, and arithmetic mod 6 with its 2 x 3 decomposition, with the six colours of light as one reading of the values: operation tables, an expression evaluator, and usage of the JavaScript, Unity C# and .NET C# packages.",
+  "author": {
+    "name": "radiann-kswg",
+    "url": "https://github.com/radiann-kswg"
+  },
+  "homepage": "https://github.com/radiann-kswg/sext-logic",
+  "repository": "https://github.com/radiann-kswg/sext-logic",
+  "license": "MIT",
+  "keywords": [
+    "six-valued-logic",
+    "senary",
+    "sext",
+    "many-valued-logic",
+    "logic-of-evidence-and-truth",
+    "modular-arithmetic",
+    "javascript",
+    "csharp",
+    "unity"
+  ]
+}
