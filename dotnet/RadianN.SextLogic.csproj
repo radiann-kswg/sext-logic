@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>RadianN.SextLogic</AssemblyName>
+    <RootNamespace>RadianN.Logic</RootNamespace>
+    <!-- The only source file is shared with the Unity package. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <PackageId>RadianN.SextLogic</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>radiann-kswg</Authors>
+    <Description>Six-valued logic on the values 0..5: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms), the six-valued logic of evidence and truth LET_K+, and arithmetic mod 6 with its 2 x 3 decomposition.</Description>
+    <PackageTags>six-valued-logic;senary;sext;many-valued-logic;logic-of-evidence-and-truth;balanced-senary</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/radiann-kswg/sext-logic</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/radiann-kswg/sext-logic.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../unity/Runtime/SextLogic.cs" Link="SextLogic.cs" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
