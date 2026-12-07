@@ -54,6 +54,7 @@ powershell -NoProfile -File tests/Test-SextLogic.ps1
 - `<summary>` は `<b>章名</b>` と一言。`<summary>` の次の行と `</details>` の前の行は空ける（空けないと中の Markdown が描かれない）。畳んだ中の見出しは `####`。
 - 言語ごとの名前の違い、書き方、例外は、文で並べずに表にする。
 - `js` の例は、行末のコメントを結果の整数で始める（`not(2); // 3`）。`tests/readme.test.js` が実行して照合する。
+- 「演算の一覧」の章は、`docs/OPERATIONS.md`「一覧」の写し。仕様書を作り直したら、この章も同じ内容に直す。`tests/readme.test.js` が 2 つが同じであることを確かめる。
 - 兄弟パッケージ（trit-logic・quadit-logic・quint-logic）と同じ構成にそろえる。
 
 ## 仕様書と図

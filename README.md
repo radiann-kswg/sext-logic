@@ -2,7 +2,7 @@
 
 **0〜5 の 6 つの値で、論理演算（否定・連言・選言・含意など）と、6 で割った余りの計算をする、依存ライブラリなしの六値論理です。**
 
-JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic) の兄弟パッケージです。
+JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
 
 ## 6 つの値
 
@@ -299,6 +299,42 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 - 名前の候補: 六界・六大、六府、六気、立体の六方、平面の六方向。
 
 どれも関数にはしていません。表と由来は [docs/OPERATIONS.md](docs/OPERATIONS.md#値の読み方解釈の一例) にあります。
+
+</details>
+
+<details>
+<summary><b>演算の一覧</b>　すべての演算の式と内容</summary>
+
+| 関数 | 式 | 内容 |
+| --- | --- | --- |
+| `not`（`mirror`） | `5 − x` | 否定。0↔5、1↔4、2↔3 |
+| `and`（`min`）／`or`（`max`） | 小さい方／大きい方 | 連言・選言 |
+| `nand`／`nor`／`xnor` | `not(and)`／`not(or)`／`not(xor)` | |
+| `xor` | `and(or(a, b), nand(a, b))` | 排他的論理和 |
+| `implies` | `or(not(a), b)` | 含意（Kleene の形） |
+| `impliesLukasiewicz` | `min(5, 5 − a + b)` | Łukasiewicz（Ł₆）の含意 |
+| `andLukasiewicz`／`orLukasiewicz` | `max(0, a + b − 5)`／`min(5, a + b)` | Ł₆ の強い連言・強い選言 |
+| `impliesGodel` | `a ≤ b` なら 5、そうでなければ `b` | Gödel（G₆）の含意 |
+| `impliesSugihara` | `a ≤ b` なら `or(not(a), b)`、そうでなければ `and(not(a), b)` | 6 要素の Sugihara 鎖の含意 |
+| `median` | 3 つの値の真ん中 | |
+| `notLet`／`andLet`／`orLet`／`impliesLet` | | LET_K⁺ の否定・連言・選言・含意 |
+| `classical` | 0 と 5 なら 5、ほかは 0 | LET_K⁺ の古典性 ○ |
+| `add`／`subtract`／`negate` | `a + b`／`a − b`／`−x` | 6 で割った余りの和・差・反数 |
+| `multiply` | `a·b` | 6 で割った余りの積 |
+| `inverse`／`divide` | `x⁻¹`／`a·b⁻¹` | 逆数と商。逆数があるのは 1 と 5 だけ |
+| `mod2`／`mod3` | `x mod 2`／`x mod 3` | 2 と 3 で割った余り |
+| `fromResidues(r2, r3)` | `3·r2 + 4·r3` | 余りの組から値に戻す |
+| `high`／`low` | `⌊x/3⌋`／`x mod 3` | 上の桁（0〜1）／下の桁（0〜2） |
+| `fromDigits(high, low)` | `3·high + low` | 桁の組から値に戻す |
+| `fromLeft`／`toLeft` | `d + 3`／`x − 3` | 平衡 6 進の左寄せの桁（−3〜2）との変換 |
+| `fromRight`／`toRight` | `d + 2`／`x − 2` | 平衡 6 進の右寄せの桁（−2〜3）との変換 |
+| `relation(a, b)` | `b − a` | a から b へ進む歩数 |
+| `opposite` | `x + 3` | 輪の正反対（3 歩先） |
+| `advantage(a, b)` | | 相性。1・2 歩先なら 1、4・5 歩先なら −1、同じ値と 3 歩先は 0 |
+
+範囲の外の値や整数でない値を渡すと、JavaScript は `RangeError`、C# は `ArgumentOutOfRangeException` です。逆数が無いときは、JavaScript は理由を書いた `RangeError`、C# は 0 に `DivideByZeroException`、2・3・4 に `ArgumentException` です。
+
+表と出典の正本は [docs/OPERATIONS.md](docs/OPERATIONS.md) です。
 
 </details>
 

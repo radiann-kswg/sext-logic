@@ -24,3 +24,10 @@ test('README links to files that exist', () => {
   ok(targets.length >= 8);
   for (const target of targets) ok(existsSync(new URL(`../${target}`, import.meta.url)), target);
 });
+
+test('README operations list is the one in docs/OPERATIONS.md', () => {
+  const lf = text => text.replace(/\r\n/g, '\n');
+  const list = lf(readFileSync(new URL('../docs/OPERATIONS.md', import.meta.url), 'utf8')).split('\n## 一覧\n')[1].split('\n## ')[0].trim();
+  ok(list.split('\n').length >= 15, 'the list was not found');
+  ok(lf(readme).includes(list), 'README.md「演算の一覧」 differs from docs/OPERATIONS.md「一覧」');
+});
