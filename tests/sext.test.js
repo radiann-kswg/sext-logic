@@ -202,6 +202,27 @@ test('LET differs from the chain logic only where NEITHER meets BOTH', () => {
   }
 });
 
+// docs/OPERATIONS.md「6 つの値だからこそ」の記述
+test('facts that need six values', () => {
+  deepEqual(states.filter(x => not(x) === x), []);                          // 否定で動かない値が無い
+  deepEqual(states.filter(x => negate(x) === x), [0, 3]);
+  deepEqual(states.filter(x => multiply(x, x) === x), [0, 1, 3, 4]);
+  deepEqual(states.filter(x => states.some(y => multiply(x, y) === 1)), [1, 5]); // 逆数があるのは 1 と 5
+  deepEqual(states.filter(x => multiply(2, x) === 4), [2, 5]);              // divide(4, 2) が決まらない理由
+  const orbit = (start, step) => { const seen = []; for (let x = start; !seen.includes(x); x = add(x, step)) seen.push(x); return seen; };
+  deepEqual([orbit(0, 1).length, orbit(0, 2), orbit(1, 2), orbit(0, 3)], [6, [0, 2, 4], [1, 3, 5], [0, 3]]);
+  const closed = [];                                                        // 0 を含み not と impliesLukasiewicz で閉じる集まり
+  for (let mask = 1; mask < 64; mask += 2) {
+    const set = states.filter(x => mask >> x & 1);
+    if (set.every(x => set.includes(not(x)) && set.every(y => set.includes(impliesLukasiewicz(x, y))))) closed.push(set);
+  }
+  deepEqual(closed, [[0, 5], states]);
+  for (const a of states) {
+    equal(not(a), subtract(5, a));
+    for (const b of [0, 5]) equal([notLet(b), andLet(a === 0 ? 0 : 5, b), orLet(a === 0 ? 0 : 5, b)].every(x => x === 0 || x === 5), true); // F・T だけなら二値
+  }
+});
+
 // 輪の演算。名前は光の六色（docs/DESIGN.md「光の六色と平面の六方向」）
 test('ring operations: steps, opposites and the advantage of the six colours', () => {
   deepEqual([RED, YELLOW, GREEN, CYAN, BLUE, MAGENTA], states);
