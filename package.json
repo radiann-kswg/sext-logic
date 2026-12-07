@@ -1,0 +1,18 @@
+{
+  "name": "@radiann-kswg/sext-logic",
+  "version": "0.1.0",
+  "description": "Six-valued logic on the values 0..5: NOT / AND / OR / NAND / NOR / XOR and implication (Kleene, Lukasiewicz, Goedel, Sugihara forms), the six-valued logic of evidence and truth LET_K+, and arithmetic mod 6 with its 2 x 3 decomposition.",
+  "type": "module",
+  "exports": "./js/sext.js",
+  "files": [
+    "js/sext.js"
+  ],
+  "scripts": {
+    "test": "node --test tests/sext.test.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/radiann-kswg/sext-logic.git"
+  }
+}
