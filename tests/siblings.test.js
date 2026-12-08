@@ -30,7 +30,7 @@ test('balanced-radix: 6 進の左寄せ・右寄せの桁は fromLeft・fromRigh
       for (const v of states) {
         assert.deepEqual(R.toUnsigned(R.digitwise(S.min, one(u), one(v))), [S.min(u, v)]);
         assert.equal(R.compare(one(S.min(u, v)), one(S.max(u, v))) <= 0, true); // 並びはそのまま
-        // 桁の和の下の桁は、番号では add(u, v) からずれの分を引いたもの
+        // 桁の和の下の桁は、番号では subtract(add(u, v), ずれ)（引くのも 6 で割った余りの差）
         assert.deepEqual(R.toUnsigned(R.add(one(u), one(v)).word), [S.subtract(S.add(u, v), offset)]);
       }
     }
