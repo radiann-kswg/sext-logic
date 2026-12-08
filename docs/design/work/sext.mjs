@@ -281,7 +281,7 @@ function arithFig() {
         col(28,
           block('fromResidues(r2, r3)', '余りの組から値へ', pairs(S.fromResidues, 'r2', 'r3'), '2 で割った余りと、3 で割った余りの組。', '和・差・積は、余りごとの計算と一致する。<br>両方の余りが 0 でない値が、逆数のある 1 と 5。'),
           block('fromDigits(high, low)', '桁の組から値へ', pairs(S.fromDigits, 'high', 'low'), mono('3 × high + low', 14, INK, 600), '値を、2 進 1 桁と 3 進 1 桁で書いたもの。'))),
-    foot: `6 は素数でない（6 = 2 × 3）ので、割り算はいつもできるわけではない。五値・七値ではどの値でも割れる。JavaScript の ${mono('+ − *', 14, SUB)} は 6 で割った余りにならないので、${mono('add', 14, SUB)}・${mono('subtract', 14, SUB)}・${mono('multiply', 14, SUB)} を使う。`,
+    foot: `6 は素数でない（6 = 2 × 3）ので、割り算はいつもできるわけではない。五値・七値では、0 以外のどの値でも割れる。JavaScript の ${mono('+ − *', 14, SUB)} は 6 で割った余りにならないので、${mono('add', 14, SUB)}・${mono('subtract', 14, SUB)}・${mono('multiply', 14, SUB)} を使う。`,
   });
 }
 

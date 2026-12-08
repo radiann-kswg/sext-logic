@@ -323,7 +323,7 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 | `multiply` | `a·b` | 6 で割った余りの積 |
 | `inverse`／`divide` | `x⁻¹`／`a·b⁻¹` | 逆数と商。逆数があるのは 1 と 5 だけ |
 | `mod2`／`mod3` | `x mod 2`／`x mod 3` | 2 と 3 で割った余り |
-| `fromResidues(r2, r3)` | `3·r2 + 4·r3` | 余りの組から値に戻す |
+| `fromResidues(r2, r3)` | `(3·r2 + 4·r3) mod 6` | 余りの組から値に戻す |
 | `high`／`low` | `⌊x/3⌋`／`x mod 3` | 上の桁（0〜1）／下の桁（0〜2） |
 | `fromDigits(high, low)` | `3·high + low` | 桁の組から値に戻す |
 | `fromLeft`／`toLeft` | `d + 3`／`x − 3` | 平衡 6 進の左寄せの桁（−3〜2）との変換 |
