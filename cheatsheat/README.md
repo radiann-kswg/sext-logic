@@ -13,7 +13,7 @@ node --test cheatsheat/tests/radix.test.mjs
 
 ![6 進の桁の応用 6 系統。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](../docs/design/images/applied.png)
 
-[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数。すべて二値 CPU 上で行う本調査のデモで、物理的な6値信号の実験や速度測定は含まない。
+[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。テストは `npm test` にも入っている。すべて二値 CPU 上で行う本調査のデモで、物理的な6値信号の実験や速度測定は含まない。
 
 ## 1. 5（6進）で割る商を、積の左 2 桁から読む
 

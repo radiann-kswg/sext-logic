@@ -179,6 +179,34 @@ test('Ne < B を満たさなくても商が合い、直接余りだけが破れ�
   assert.notEqual(wrong, n % divisor);
 });
 
+test('入力検査: 範囲外・BigInt 以外・疎配列・配列以外を拒否する', () => {
+  for (const bad of [-1n, N + 1n, 1]) {
+    assert.throws(() => direct(bad), RangeError);
+    assert.throws(() => shiftAdd(bad), RangeError);
+    assert.throws(() => nearest(bad), RangeError);
+  }
+  const hole = [0n, , 1n]; // 2 番目が穴の疎配列
+  const sparse = [
+    () => total(hole), () => compare(hole, [0n, 0n, 0n]), () => compare([0n, 0n, 0n], hole), () => nonzero(hole),
+    () => gray(hole), () => morton(hole, [0n, 0n, 0n]), () => split([0n, , ]), () => index(hole),
+    () => trie([hole]), () => trie([[0n]])(hole), () => prefix(hole, [0n, 0n, 0n], 0n), () => prefix([0n, 0n, 0n], hole, 0n),
+  ];
+  for (const call of sparse) assert.throws(call, RangeError);
+  for (const notWord of ['501', 501n, null, new Set([0n])]) {
+    assert.throws(() => total(notWord), RangeError);
+    assert.throws(() => gray(notWord), RangeError);
+  }
+  assert.throws(() => total([1]), RangeError);
+  assert.throws(() => gray([0n], 1), RangeError);
+  // 位置 i・k は Number。BigInt や小数は記号と取り違えないよう拒否する
+  const data = index([1n, 0n, 1n]);
+  for (const bad of [1n, 1.5, NaN]) {
+    assert.throws(() => data.rank(1n, bad), RangeError);
+    assert.throws(() => data.select(1n, bad), RangeError);
+  }
+  assert.throws(() => data.rank(1, 1), RangeError);
+});
+
 test('本体の演算と位取り演算の区別', () => {
   assert.equal(logic.multiply(2, 3), 0);
   assert.throws(() => logic.divide(1, 2), RangeError);
