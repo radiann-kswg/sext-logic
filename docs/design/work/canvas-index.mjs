@@ -1,4 +1,4 @@
-// キャンバス「リポジトリ README 図解」の project/canvas.json に、sext-logic のページと図の枠を書き足す。
+// キャンバス「sext-logic README 図解」の project/canvas.json に、図の枠と頁を書き足す。
 // 使い方: node canvas-index.mjs <読み出した canvas.json> <書き出し先の canvas.json>
 // 図の高さは out/sext/sizes.json（node build.mjs sext が書く）から取る。ほかのページの枠には触れない。
 // すでにある枠は、人がキャンバス上で変えた位置と頁（2026-12-13 に用途別の頁へ分けた）を保つ。
@@ -47,4 +47,4 @@ for (const r of rows) {
   y += Math.max(...r.map(n => sizes[n].h)) + GAP_Y;
 }
 writeFileSync(dst, JSON.stringify(index, null, 1));
-console.log(`${names.length} boards on page sext -> ${dst}`);
+console.log(`${names.length} boards -> ${dst}`);

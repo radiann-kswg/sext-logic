@@ -62,7 +62,7 @@ powershell -NoProfile -File tests/Test-SextLogic.ps1
 
 - `docs/OPERATIONS.md` は `node docs/design/work/operations.mjs` で組み立てる。文は `docs/design/work/operations.template.md` に書き、表のマスは実装の実行結果から作る。文を直すときは雛形を直して組み立て直す（`docs/OPERATIONS.md` を直接直すと、次の組み立てで消える）。
 - README の図は `node docs/design/work/build.mjs sext` で書き出す。図の定義は `docs/design/work/sext.mjs` にあり、図に書く文は `assert` で確かめる。PNG は `docs/design/images/` に入る。図の一覧・対応する正本・直し方・色と線の約束は `docs/design/images/README.md`。図が正本と食い違ったら正本を正とし、図を直す。PNG を画像編集で直さない。
-- 同じ図を Claude Design のキャンバス「リポジトリ README 図解」の頁「sext-logic」にも置く。図を直したら、キャンバスのアートボード（`project/Sext*.dc.html`）も送り直す。
+- 同じ図を Claude Design のキャンバス「sext-logic README 図解」にも置く（頁は用途別に、値と読み方・論理と先行事例・輪と環の演算・応用例の 4 つ）。図を直したら、キャンバスのアートボード（`project/Sext*.dc.html`）も送り直す。
 - 作図スクリプト（`docs/design/work/*.mjs`）は Git に入れる。生成物の `docs/design/work/canvas/` と `docs/design/work/out/` は入れない。
 
 ## 版と公開
