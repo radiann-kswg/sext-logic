@@ -1,6 +1,7 @@
-// README の図（12 枚）。node build.mjs sext で書き出す。
+// README の図（16 枚）。node build.mjs sext で書き出す。
 // 図に書く値・表・文は、実装（js/sext.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as S from '../../../js/sext.js';
 import { parse, evaluate } from '../../../skills/sext-logic/scripts/sext-eval.mjs';
 import * as R from '../../../cheatsheat/examples/radix.mjs';
@@ -610,6 +611,187 @@ function divideFig() {
   });
 }
 
+// ---- 図 13〜16: 「詳しく」の文章が中心の節に添える図 ----
+const repo = p => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
+const NG2 = { bg: '#eceef0', fg: '#5c6166' };
+const pill = (s, t = GREY) => `<span style="display: inline-block; border-radius: 6px; padding: 0 8px; background: ${t.bg}; line-height: 24px">${mono(s, 13, t.fg, 600)}</span>`;
+const th = s => cell(text(s, 12, SUB), PANEL, 30);
+const td = (inner, h = 40, extra = '') => cell(inner, '#ffffff', h, `box-shadow: inset 0 0 0 1px ${RULE}; ${extra}`);
+
+function guardsFig() {
+  // 1. not(x) に渡した入力ごとの結果を、実装を呼んで得る
+  const inputs = [[-1, '-1'], ...V.map(v => [v, `${v}`]), [6, '6'], [2.5, '2.5'], ['3', "'3'"], [true, 'true'], [-0, '-0']];
+  const tried = inputs.map(([x, shown]) => {
+    try { return { shown, ok: true, out: S.not(x) }; } catch (e) { assert.ok(e instanceof RangeError); return { shown, ok: false }; }
+  });
+  assert.deepEqual(tried.filter(t => t.ok).map(t => t.shown), ['0', '1', '2', '3', '4', '5', '-0']);
+  assert.equal(S.not(-0), 5);
+  const strip = grid(`repeat(${tried.length}, 1fr)`,
+    tried.map(t => cell(mono(t.shown, 14, INK, 600), t.ok ? '#ffffff' : NG2.bg, 34, `box-shadow: inset 0 0 0 1px ${RULE}`)).join('')
+    + tried.map(t => t.ok ? cell(chip(t.out), C[t.out].bg, 40) : cell(mono('Range<br>Error', 11, NG2.fg, 600), NG2.bg, 40, 'line-height: 13px; text-align: center')).join(''), 8);
+  // 2. 掛け算で 1 に届くかどうかが、逆数の有無を決める
+  const reach = V.map(x => [...new Set(V.map(k => S.multiply(x, k)))].sort());
+  const inv = V.map(x => { try { return S.inverse(x); } catch (e) { return e.message; } });
+  assert.deepEqual(inv.map(r => typeof r === 'number' ? r : null), [null, 1, null, null, null, 5]);
+  assert.match(inv[0], /^0 has no inverse/);
+  for (const x of [2, 3, 4]) { assert.ok(!reach[x].includes(1)); assert.match(inv[x], /only 1 and 5/); }
+  for (const x of [1, 5]) { assert.equal(reach[x].length, 6); assert.equal(S.multiply(x, inv[x]), 1); }
+  const verdictOf = x => x === 0 ? ['0 では割れない', NG2] : typeof inv[x] === 'number' ? [`逆数 ${inv[x]}`, C[2]] : ['逆数が無い', NG2];
+  const invRows = V.map(x => {
+    const [s, t] = verdictOf(x);
+    const dots = V.map(v => `<span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; ${reach[x].includes(v) ? `background: ${C[v].dot}` : `border: 1.5px solid ${RULE}`}"></span>`).join('');
+    return `<div style="display: grid; grid-template-columns: 50px 140px 1fr; align-items: center; gap: 12px; height: 32px">${chip(x)}<span style="display: flex; gap: 6px">${dots}</span>${pill(s, t)}</div>`;
+  }).join('');
+  // 3. 言語ごとの例外の名前（C# はソースに書いてある名前を確かめる）
+  const cs = repo('unity/Runtime/SextLogic.cs'), cli = repo('skills/sext-logic/scripts/sext-eval.mjs');
+  for (const name of ['ArgumentOutOfRangeException', 'DivideByZeroException', 'ArgumentException(']) assert.ok(cs.includes(name), name);
+  assert.match(cli, /exit code 2/);
+  const langs = ['JavaScript', 'C#', '式評価'];
+  const cases = [
+    ['0〜5 でない値・整数でない値', ['RangeError', 'ArgumentOutOf<br>RangeException', 'エラー<br>（終了コード 2）']],
+    ['0 の逆数・0 での割り算', ['RangeError', 'DivideByZero<br>Exception', '表では —']],
+    ['2・3・4 の逆数・割り算', ['RangeError<br>（理由つき）', 'Argument<br>Exception', '表では —']],
+  ];
+  const table = grid('150px repeat(3, 1fr)',
+    [th(''), ...langs.map(th)].join('')
+    + cases.map(([what, xs]) => td(text(what, 13), 56, 'align-items: flex-start; padding: 0 10px') + xs.map(s => td(mono(s, 12, INK, 600), 56, 'text-align: center; line-height: 17px')).join('')).join(''), 8);
+  return page({
+    title: '受け付ける値と、値の無い計算',
+    sub: '入力は 0〜5 の整数だけ。逆数と割り算は、掛けて 1 に届く 1 と 5 でだけ計算できる',
+    body: card(col(14, serifH('not(x) に渡したとき', 17), strip,
+        small(`上が入力、下が結果（${mono('5 − x', 13, SUB)}）。文字列や真偽値は数に変換しない。${mono('-0', 13, SUB)} は 0 として扱う。`)))
+      + row(24,
+        card(col(12, serifH('x にどの値を掛けると、何になるか', 17), small('点は x·k mod 6（k = 0〜5）に現れる値。1 が無ければ逆数は無い'), invRows), 400),
+        card(col(14, serifH('言語ごとの知らせ方', 17), table, small('式評価は、変数を含む式なら表の該当マスを — にし、値の決まった式ならエラーで止まる。')), 576)),
+    foot: `値は作図時に ${mono('js/sext.js', 13, SUB)} を呼んで得た。C# の例外の名前は ${mono('unity/Runtime/SextLogic.cs', 13, SUB)} に書かれていることを確かめている。`,
+  });
+}
+
+function mapFig() {
+  // 演算を「見方」×「受け取るもの → 返すもの」で並べる。全関数を一度ずつ置いたことを確かめる
+  const views = [
+    ['一列の論理', { vv: ['not', 'mirror'], vvv: ['and', 'or', 'nand', 'nor', 'xor', 'xnor', 'implies', 'min', 'max', 'median'] }],
+    ['ほかの体系', { vvv: ['impliesLukasiewicz', 'andLukasiewicz', 'orLukasiewicz', 'impliesGodel', 'impliesSugihara'] }],
+    ['LET_K⁺', { vv: ['notLet', 'classical'], vvv: ['andLet', 'orLet', 'impliesLet'] }],
+    ['環（mod 6）', { vv: ['negate', 'inverse'], vvv: ['add', 'subtract', 'multiply', 'divide'] }],
+    ['2×3', { vn: ['mod2', 'mod3', 'high', 'low'], nv: ['fromResidues', 'fromDigits'] }],
+    ['輪', { vv: ['opposite'], vvn: ['relation', 'advantage'] }],
+    ['平衡 6 進', { vn: ['toLeft', 'toRight'], nv: ['fromLeft', 'fromRight'] }],
+  ];
+  const fns = Object.keys(S).filter(k => typeof S[k] === 'function').sort();
+  assert.deepEqual(views.flatMap(([, g]) => Object.values(g).flat()).sort(), fns);
+  const ints = Array.from({ length: 13 }, (_, i) => i - 4);
+  const range = xs => { const s = [...new Set(xs)].sort((a, b) => a - b); for (let i = 1; i < s.length; i++) assert.equal(s[i], s[i - 1] + 1); return `${num(s[0])}〜${num(s.at(-1))}`; };
+  const accepts = (f, i, arity) => ints.filter(d => { try { f(...Array.from({ length: arity }, (_, j) => j === i ? d : 0)); return true; } catch { return false; } });
+  const desc = {};
+  for (const [, g] of views) for (const [kind, names] of Object.entries(g)) for (const n of names) {
+    const f = S[n], ar = f.length, outs = [];
+    if (kind === 'nv') {
+      assert.equal(ar, n.startsWith('from') && (n === 'fromLeft' || n === 'fromRight') ? 1 : 2);
+      const r = Array.from({ length: ar }, (_, i) => accepts(f, i, ar));
+      for (const a of r[0]) for (const b of r[1] ?? [undefined]) { const v = ar === 1 ? f(a) : f(a, b); assert.ok(V.includes(v)); outs.push(v); }
+      assert.equal(range(outs), '0〜5');
+      const names = { fromResidues: ['r2', 'r3'], fromDigits: ['high', 'low'], fromLeft: ['d'], fromRight: ['d'] }[n];
+      desc[n] = r.map((x, i) => `${names[i]} ${range(x)}`).join('・');
+      continue;
+    }
+    const expectAr = { vv: 1, vvv: n === 'median' ? 3 : 2, vn: 1, vvn: 2 }[kind];
+    assert.equal(ar, expectAr, n);
+    const args = ar === 1 ? V.map(a => [a]) : ar === 2 ? V.flatMap(a => V.map(b => [a, b])) : V.flatMap(a => V.flatMap(b => V.map(c => [a, b, c])));
+    for (const a of args) { try { outs.push(f(...a)); } catch (e) { assert.ok(n === 'inverse' || n === 'divide', n); } }
+    if (kind === 'vv' || kind === 'vvv') assert.ok(outs.every(v => V.includes(v)), n);
+    else desc[n] = range(outs);
+  }
+  const partial = new Set(['inverse', 'divide']);
+  const fn = (n, k) => `<div style="display: flex; ${k === 'nv' ? 'flex-direction: column; gap: 0' : 'align-items: baseline; gap: 6px'}; white-space: nowrap">${mono(n + (partial.has(n) ? '*' : ''), 13, INK, 600)}${desc[n] ? mono(desc[n], 12, SUB) : ''}</div>`;
+  const kinds = [['vv', '値 → 値'], ['vvv', '値 × 値 → 値'], ['vn', '値 → 数'], ['vvn', '値 × 値 → 数'], ['nv', '数 → 値']];
+  const body = grid('112px 124px 1fr 140px 158px 176px',
+    [th('見方'), ...kinds.map(([, s]) => th(s))].join('')
+    + views.map(([name, g]) => td(text(name, 13), 0, 'align-items: flex-start; justify-content: flex-start; padding: 10px 12px')
+      + kinds.map(([k]) => g[k]
+        ? td(`<div style="display: flex; flex-wrap: wrap; gap: 4px 14px">${g[k].map(n => fn(n, k)).join('')}</div>`, 0, 'align-items: stretch; justify-content: flex-start; padding: 10px 12px')
+        : cell('', '#fafbfc', 0)).join('')).join(''), 10);
+  return page({
+    title: '演算の地図：何を受け取り、何を返すか',
+    sub: `${fns.length} の関数を、見方（行）と、受け取るもの → 返すもの（列）で並べた。「値」は 0〜5、「数」はそれ以外の整数`,
+    body: body + note(`数の列の右の小さな字は、とり得る範囲（${mono('数 → 値', 14)} では受け付ける範囲）。* の 2 つは、割る数が 1 か 5 のときだけ値を返す。${mono('median', 14)} は 3 つの値を受け取る。`),
+    foot: `関数の顔ぶれは ${mono('js/sext.js', 13, SUB)} の書き出しと一致することを、範囲と入出力の型は全入力を実際に呼んで確かめた。式と内容は下の表と docs/OPERATIONS.md にある。`,
+  });
+}
+
+// 2 つのソースから、4 つの入れ方へ
+function packagesFig() {
+  const pkg = JSON.parse(repo('package.json')), upm = JSON.parse(repo('unity/package.json')), plugin = JSON.parse(repo('.claude-plugin/plugin.json'));
+  const csproj = repo('dotnet/RadianN.SextLogic.csproj'), evalSrc = repo('skills/sext-logic/scripts/sext-eval.mjs');
+  const id = /<PackageId>(.+?)<\/PackageId>/.exec(csproj)[1], tfm = /<TargetFramework>(.+?)<\/TargetFramework>/.exec(csproj)[1];
+  assert.deepEqual(pkg.files, ['js/sext.js']);
+  assert.ok(csproj.includes('../unity/Runtime/SextLogic.cs'));
+  assert.ok(evalSrc.includes("from '../../../js/sext.js'"));
+  assert.ok(!pkg.files.some(f => f.startsWith('cheatsheat')) && !csproj.includes('cheatsheat'));
+  const ver = pkg.version;
+  assert.ok([upm.version, plugin.version].every(v => v === ver) && csproj.includes(`<Version>${ver}</Version>`));
+  const W = 1000, H = 510;
+  const src = (x, y, w, title, sub) => `<rect x="${x}" y="${y}" width="${w}" height="76" rx="12" fill="${PANEL}"></rect>` + label(title, x + 20, y + 32, { anchor: 'start', fs: 16, color: INK, mono: true, weight: 600 }) + label(sub, x + 20, y + 56, { anchor: 'start', fs: 13 });
+  const dst = (x, y, title, name, how) => `<rect x="${x}" y="${y}" width="440" height="84" rx="12" fill="#ffffff" stroke="${RULE}"></rect>` + label(title, x + 20, y + 28, { anchor: 'start', fs: 15, color: INK, weight: 600 }) + label(name, x + 20, y + 51, { anchor: 'start', fs: 13, color: INK, mono: true }) + label(how, x + 20, y + 72, { anchor: 'start', fs: 12 });
+  const D = [16, 116, 236, 336];
+  const inner =
+    src(0, 52, 380, 'js/sext.js', 'JavaScript（ES modules）。依存なし')
+    + src(0, 276, 380, 'unity/Runtime/SextLogic.cs', 'C# 5、namespace RadianN.Logic。依存なし')
+    + dst(560, D[0], 'npm（JavaScript）', `${pkg.name} ${ver}`, 'npm install git+https://…/sext-logic.git#v' + ver)
+    + dst(560, D[1], 'Claude Code プラグイン', `/plugin install ${plugin.name}@sext-logic`, 'skills/…/sext-eval.mjs が js/sext.js を読み込む')
+    + dst(560, D[2], 'Unity（Package Manager）', `${upm.name} ${ver}`, 'git URL の ?path=/unity')
+    + dst(560, D[3], `.NET（${tfm}）`, `${id} ${ver}`, 'dotnet/ の csproj が同じ .cs をビルド')
+    + link([380, 90], [560, D[0] + 42], 0) + link([380, 90], [560, D[1] + 42], 0)
+    + link([380, 314], [560, D[2] + 42], 0) + link([380, 314], [560, D[3] + 42], 0)
+    + arrow(190, 128, 190, 276, { dash: true, color: SUB })
+    + label('tests/vectors.txt', 206, 192, { anchor: 'start', fs: 13, color: INK, mono: true, weight: 600 })
+    + label('JavaScript の結果を書き出し、', 206, 212, { anchor: 'start', fs: 12 })
+    + label('C# で 1 件ずつ同じか確かめる', 206, 230, { anchor: 'start', fs: 12 })
+    + `<rect x="0" y="${H - 66}" width="${W}" height="62" rx="12" fill="none" stroke="${SUB}" stroke-dasharray="6 6"></rect>`
+    + label('cheatsheat/（パッケージには入らない）', 20, H - 38, { anchor: 'start', fs: 14, color: INK, weight: 600 })
+    + label('6 進の桁として使う応用例のデモ。examples/radix.mjs と csharp/SextRadix.cs を、リポジトリから直接動かす', 20, H - 16, { anchor: 'start', fs: 12 });
+  return page({
+    title: '使い方：2 つのソースと、4 つの入れ方',
+    sub: 'JavaScript と C# のソースは 1 本ずつ。入れ方の違いは、どこからそのソースを読むかだけ',
+    body: svg(W, H, '2 つのソースから 4 つの入れ方へ。js/sext.js は npm と Claude Code プラグインに、unity/Runtime/SextLogic.cs は Unity と .NET に使われる。cheatsheat はパッケージに入らない', inner),
+    foot: `名前と版（${ver}）は ${mono('package.json', 13, SUB)}・${mono('unity/package.json', 13, SUB)}・${mono('dotnet/RadianN.SextLogic.csproj', 13, SUB)}・${mono('.claude-plugin/plugin.json', 13, SUB)} から読み、4 か所でそろっていることを確かめた。`,
+  });
+}
+
+function checksFig() {
+  const pkg = JSON.parse(repo('package.json'));
+  const npmFiles = pkg.scripts.test.replace(/^node --test /, '').split(' ');
+  const vectors = repo('tests/vectors.txt').split(/\r?\n/).filter(Boolean).length;
+  const csTests = /Action\[\] tests = \{([^}]*)\}/.exec(repo('cheatsheat/tests/SextRadixTests.cs'))[1].split(',').length;
+  const pdfDocs = /const docs = \[([^\]]*)\]/.exec(repo('docs/design/work/pdf.mjs'))[1].split(',').length;
+  const ps1 = repo('tests/Test-SextLogic.ps1');
+  assert.ok(ps1.includes('Test-SextRadix.ps1'));
+  assert.equal(vectors, 2144);
+  const what = {
+    'tests/sext.test.js': '法則と表', 'tests/vectors.test.js': 'vectors.txt が実装と合うか', 'tests/siblings.test.js': '兄弟パッケージとの照合',
+    'tests/sext-eval.test.js': '式評価スクリプト', 'tests/readme.test.js': 'README の例とリンク', 'cheatsheat/tests/radix.test.mjs': '応用例の全数照合',
+  };
+  assert.deepEqual(npmFiles, Object.keys(what));
+  const lane = (title, cmd, items, w) => card(col(10, serifH(title, 16), mono(cmd, 13, INK, 600), col(6, ...items.map(([a, b]) => `<div style="display: flex; gap: 10px; align-items: baseline"><span style="flex: none">${mono(a, 12, INK)}</span>${text(b, 12, SUB)}</div>`))), w);
+  const tests = row(16,
+    lane('JavaScript', 'npm test', npmFiles.map(f => [f.replace(/^.*\//, ''), what[f]]), 330),
+    lane('C#（Windows PowerShell）', 'tests/Test-SextLogic.ps1', [['vectors.txt', `${vectors} 件を C# で再生`], ['名前つきの値', 'LET・光の六色の定数'], ['Test-SextRadix.ps1', `応用例の C# 版 ${csTests} テスト（別プロセス）`]], 330),
+    lane('C#（.NET）', 'dotnet run --project …', [['SextRadix.Tests', `応用例の C# 版 ${csTests} テスト`], ['net8.0', 'C# 5 のまま .NET でも動く']], 308));
+  const gen = (from, to, sub) => `<div style="display: grid; grid-template-columns: 300px 40px 1fr; align-items: center; gap: 8px">${mono(from, 13, INK, 600)}${svg(36, 16, '', arrow(2, 8, 34, 8))}<div>${mono(to, 13, INK)}${text('　' + sub, 12, SUB)}</div></div>`;
+  const nFig = Object.keys(figures).length;
+  const gens = card(col(10, serifH('作り直すもの（実装を変えたとき）', 16),
+    gen('node tests/vectors.mjs', 'tests/vectors.txt', 'JavaScript の結果を 1 行 1 件で'),
+    gen('node docs/design/work/operations.mjs', 'docs/OPERATIONS.md', '演算の表（仕様書の正本）'),
+    gen('node docs/design/work/build.mjs sext', `docs/design/images/*.png（${nFig} 枚）`, 'とキャンバス用の .dc.html'),
+    gen('node docs/design/work/pdf.mjs', `docs/design/work/out/pdf/（${pdfDocs} 本）`, '人が読む文書の PDF')));
+  return page({
+    title: '確かめ方と、作り直すもの',
+    sub: 'JavaScript の実装を正として、C# は同じ結果を返すかで確かめる。表・図・PDF は実装を動かして作る',
+    body: tests + gens,
+    foot: `件数は ${mono('package.json', 13, SUB)}・${mono('tests/vectors.txt', 13, SUB)}・${mono('cheatsheat/tests/SextRadixTests.cs', 13, SUB)}・${mono('pdf.mjs', 13, SUB)} から数えた。CI は無いので、手元で実行する。`,
+  });
+}
+
 export const figures = {
   SextNames: { title: 'SextNames', png: 'names.png', html: namesFig() },
   SextRing: { title: 'SextRing', png: 'ring.png', html: ringFig() },
@@ -623,4 +805,8 @@ export const figures = {
   SextReadings: { title: 'SextReadings', png: 'readings.png', html: readingsFig() },
   SextApplied: { title: 'SextApplied', png: 'applied.png', html: appliedFig() },
   SextDivide: { title: 'SextDivide', png: 'divide.png', html: divideFig() },
+  SextGuards: { title: 'SextGuards', png: 'guards.png', html: guardsFig() },
+  SextMap: { title: 'SextMap', png: 'map.png', html: mapFig() },
+  SextPackages: { title: 'SextPackages', png: 'packages.png', html: packagesFig() },
+  get SextChecks() { return { title: 'SextChecks', png: 'checks.png', html: checksFig() }; },
 };

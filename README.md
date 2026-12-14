@@ -102,6 +102,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 
 #### 範囲外の値と、値の無い計算
 
+![受け付ける値と、値の無い計算。not に -1・0〜5・6・2.5・'3'・true・-0 を渡した結果、x に 0〜5 を掛けて現れる値と逆数の有無、言語ごとの知らせ方の表](docs/design/images/guards.png)
+
 | 場合 | JavaScript | C# | 式評価 |
 | --- | --- | --- | --- |
 | 0〜5 でない値、整数でない値 | `RangeError` | `ArgumentOutOfRangeException` | エラー（終了コード 2） |
@@ -336,6 +338,8 @@ node --test cheatsheat/tests/radix.test.mjs
 <details>
 <summary><b>演算の一覧</b>　すべての演算の式と内容</summary>
 
+![演算の地図。41 の関数を、見方（一列の論理・ほかの体系・LET_K⁺・環・2×3・輪・平衡 6 進）と、受け取るもの・返すもの（値→値、値×値→値、値→数、値×値→数、数→値）の表に並べ、数の範囲を添えたもの](docs/design/images/map.png)
+
 | 関数 | 式 | 内容 |
 | --- | --- | --- |
 | `not`（`mirror`） | `5 − x` | 否定。0↔5、1↔4、2↔3 |
@@ -371,6 +375,8 @@ node --test cheatsheat/tests/radix.test.mjs
 
 <details>
 <summary><b>使い方</b>　JavaScript／Unity C#／.NET／Claude Code プラグイン</summary>
+
+![使い方の全体。js/sext.js から npm と Claude Code プラグインへ、unity/Runtime/SextLogic.cs から Unity と .NET へ。tests/vectors.txt で 2 つのソースの結果をそろえ、cheatsheat/ はパッケージに入らない](docs/design/images/packages.png)
 
 #### JavaScript (ES modules)
 
@@ -437,6 +443,8 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
+
+![確かめ方と作り直すもの。npm test・tests/Test-SextLogic.ps1・dotnet run がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト](docs/design/images/checks.png)
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SextLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。
 - 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。C# 版は `powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1`（`tests/Test-SextLogic.ps1` からも呼ばれます）か `dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj` で確かめます。
