@@ -19,18 +19,18 @@ outside the enum, so `ToString()` returns the colour names; cast with `(int)` to
 using RadianN.Logic;
 
 Sext.Green.And(Sext.Cyan);                   // Green (2): the smaller one
-Sext.Green.Not();                            // Cyan (3): 5 - x; no value stays in place
+Sext.Green.Not();                            // Cyan (3): 5 - x
 Sext.Green.ImpliesLukasiewicz(Sext.Yellow);  // Blue (4): min(5, 5 - 2 + 1)
-SextTruth.Neither.AndLet(SextTruth.Both);    // Yellow (1, False0): no evidence meets conflicting evidence
-SextTruth.True0.Classical();                 // Red (0, False): True0 is not a reliable value
+SextTruth.Neither.AndLet(SextTruth.Both);    // Yellow (1, False0)
+SextTruth.True0.Classical();                 // Red (0, False): not reliable
 Sext.Blue.Add(Sext.Magenta);                 // Cyan (3): 4 + 5 (mod 6)
 Sext.Green.Multiply(Sext.Cyan);              // Red (0): 2 and 3 are zero divisors
 Sext.Blue.Divide(Sext.Magenta);              // Green (2): 5 is its own inverse
-SextLogic.FromResidues(1, 2);                // Magenta (5): the value that is 1 mod 2 and 2 mod 3
-SextLogic.FromLeft(-3);                      // Red (0): a digit of balanced senary, left form
-Sext.Red.Relation(Sext.Green);               // 2: steps from red to green around the ring
-Sext.Red.Advantage(Sext.Green);              // 1: one or two steps ahead, the first has the advantage
-Sext.Red.Advantage(Sext.Cyan);               // 0: opposites (complementary colours) are even
+SextLogic.FromResidues(1, 2);                // Magenta (5): 1 mod 2, 2 mod 3
+SextLogic.FromLeft(-3);                      // Red (0): left-form digit
+Sext.Red.Relation(Sext.Green);               // 2: steps from red to green
+Sext.Red.Advantage(Sext.Green);              // 1: two steps ahead
+Sext.Red.Advantage(Sext.Cyan);               // 0: opposites are even
 Sext.Red.Opposite();                         // Cyan (3): three steps ahead
 ```
 
