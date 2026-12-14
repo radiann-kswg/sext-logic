@@ -439,7 +439,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SextLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。
-- 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストを実行します（`npm test` には含めていません）。
+- 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sext.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 

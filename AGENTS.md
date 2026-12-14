@@ -43,10 +43,10 @@ npm test
 powershell -NoProfile -File tests/Test-SextLogic.ps1
 ```
 
-- `npm test` は `tests/sext.test.js`（法則と表の確かめ）、`tests/vectors.test.js`（`tests/vectors.txt` が実装と合っているか）、`tests/siblings.test.js`（サブモジュールがあるときだけ、balanced-radix・quadit-logic との照合）、`tests/sext-eval.test.js`（式評価スクリプト）、`tests/readme.test.js`（README の例とリンク）を走らせる。
+- `npm test` は `tests/sext.test.js`（法則と表の確かめ）、`tests/vectors.test.js`（`tests/vectors.txt` が実装と合っているか）、`tests/siblings.test.js`（サブモジュールがあるときだけ、balanced-radix・quadit-logic との照合）、`tests/sext-eval.test.js`（式評価スクリプト）、`tests/readme.test.js`（README の例とリンク）、`cheatsheat/tests/radix.test.mjs`（応用例の全数照合と入力検査）を走らせる。CI は無いので、手元で実行する。
 - `tests/vectors.txt` は、JavaScript の実装の結果を 1 行 1 件で書き出したもの。`.ps1` はこれを C# の実装で 1 件ずつ確かめる。JavaScript の実装を変えたら `node tests/vectors.mjs` で書き出し直す。
 - サブモジュールを取っていないと、兄弟との照合は「省いた」と結果に出る。取るときは `git submodule update --init`。
-- `cheatsheat/` は、0〜5 を位取りの桁として使う応用例のデモ（本体の演算ではない）。`npm test` には入っていないので、`cheatsheat/` か図 11 を変えたら `node --test cheatsheat/tests/radix.test.mjs` も実行する。`radix.mjs` は兄弟パッケージの `cheatsheat/` と定数以外を同じ形にしてあるので、直すときは兄弟にも同じ直しを提案する。比較表の正本は bit-logic-cheatsheat の `docs/radix.md`。
+- `cheatsheat/` は、0〜5 を位取りの桁として使う応用例のデモ（本体の演算ではない）。全数テストは `npm test` に入っている（単独では `node --test cheatsheat/tests/radix.test.mjs`）。桁列は `checkWord`、整数は `checkInput` で検査し、範囲外・BigInt 以外・疎配列は `RangeError` にする。`radix.mjs` は兄弟パッケージの `cheatsheat/` と定数以外を同じ形にしてあるので、直すときは兄弟にも同じ直しを提案する。比較表の正本は bit-logic-cheatsheat の `docs/radix.md`。
 - `.ps1` は UTF-8（BOM 付き）で保存する。Windows PowerShell 5.1 は BOM の無い UTF-8 を別の文字コードとして読む。
 
 ## README の構成
