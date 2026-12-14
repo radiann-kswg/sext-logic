@@ -1,9 +1,10 @@
-// README の図（10 枚）。node build.mjs sext で書き出す。
+// README の図（11 枚）。node build.mjs sext で書き出す。
 // 図に書く値・表・文は、実装（js/sext.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as S from '../../../js/sext.js';
 import { parse, evaluate } from '../../../skills/sext-logic/scripts/sext-eval.mjs';
-import { MONO, SERIF, INK, SUB, PANEL, RULE, h2, serifH, note, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
+import * as R from '../../../cheatsheat/examples/radix.mjs';
+import { MONO, SERIF, INK, SUB, PANEL, RULE, h2, serifH, note, small, col, row, card, page, arrow, link, label, svg } from './lib.mjs';
 
 const V = [0, 1, 2, 3, 4, 5];
 const 色 = ['赤', '黄', '緑', 'シアン', '青', 'マゼンタ'];
@@ -429,6 +430,122 @@ function readingsFig() {
   });
 }
 
+// ---- 11. 6 進の桁の応用（cheatsheat/）----
+function appliedFig() {
+  const n6 = v => Number(v);
+  // 桁のマス。数と色は桁の値
+  const dcell = (v, size = 34, mark = false) => cell(mono(v, 15, C[v].fg, 600), C[v].bg, size, mark ? MARK : '');
+  const digits = (ds, size = 34, marks = []) => grid(`repeat(${ds.length}, ${size}px)`, ds.map((d, i) => dcell(n6(d), size, marks.includes(i))).join(''), 8);
+  const lab = (s, w) => `<div style="flex: none; width: ${w}px">${text(s, 13, SUB)}</div>`;
+  const line = (...xs) => `<div style="display: flex; align-items: center; gap: 10px">${xs.join('')}</div>`;
+  // カードの見出しは名前と、その下に一言（関数名ではないので等幅にしない）
+  const big = (name, sub, inner) => `<div style="box-sizing: border-box; height: 100%; padding: 18px 20px; border-radius: 12px; border: 1px solid ${RULE}; background: #ffffff">${col(12, col(2, serifH(name, 17), small(sub)), inner)}</div>`;
+  const cards3 = (...xs) => `<div style="display: grid; grid-template-columns: repeat(3, 306px); column-gap: 41px; align-items: stretch">${xs.join('')}</div>`;
+
+  // 1. 上位の桁を読む割り算
+  assert.equal(R.b, 6n); assert.equal(R.x, 44n); assert.equal(R.k, 3); assert.equal(R.W, 5);
+  const B = R.b ** BigInt(R.k), e = R.x * R.y - B;
+  assert.equal(B, 216n); assert.equal(e, 4n); assert.ok(R.N * e < B);
+  assert.equal(R.x.toString(6), '112');
+  const show = [4n, 5n, 35n];
+  const divRow = n => {
+    const { top, low, q, r } = R.high(n);
+    assert.equal(q, n / R.y); assert.equal(r, n % R.y);
+    const ds = [...top + low].map(Number);
+    const tops = grid(`repeat(2, 34px)`, ds.slice(0, 2).map(d => dcell(d, 34, true)).join(''), 8);
+    const lows = `<div style="opacity: 0.45">${digits(ds.slice(2))}</div>`;
+    return line(lab(`n = ${n}`, 56), mono(`${n.toString(6).padStart(2, '0')} × 112 =`, 14, INK, 600), tops,
+      `<span style="width: 2px; height: 34px; background: ${INK}"></span>`, lows,
+      `<span style="margin-left: 8px">${text(`商 <b>${q}</b>　余り <b>${r}</b>`, 14)}</span>`);
+  };
+  const division = card(row(40,
+    col(10, serifH('5 で割る商を、掛けて上の 2 桁から読む'),
+      note(`6 進 2 桁の n（0〜35）に 44（6 進 ${mono('112', 14)}）を掛け、下の 3 桁を捨てる。残った上の 2 桁が n ÷ 5 の商。割り算の命令を使わない。`, 420),
+      note(`条件は ${mono('N·e < B', 14)}。B = 6³ = 216、e = 44 × 5 − 216 = 4、N·e = 140 で成り立つので、余りも下の 3 桁から求まる。`, 420)),
+    col(10, ...show.map(divRow), small('太枠が読む桁、薄い桁は捨てる桁。n と商・余りは十進、マスは 6 進'))));
+
+  // 2. 多重集合
+  const bg = R.bag(5n, 1n);
+  assert.deepEqual(bg, { common: 1n, left: 4n, complement: 0n });
+  const slots = (count, color) => `<div style="display: flex; gap: 4px">${[1, 2, 3, 4, 5].map(i => `<span style="width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; ${i <= count ? `background: ${color}` : `border: 1.5px solid ${RULE}`}"></span>`).join('')}</div>`;
+  const bag = big('多重集合', '1 桁 = 1 種類の個数（0〜5）',
+    col(8, line(lab('a = 5', 50), slots(5, INK)), line(lab('c = 1', 50), slots(1, SUB)))
+    + note(`共通 ${mono('min', 14)} = <b>1</b>、差 = <b>4</b>、上限 5 に対する補 = <b>0</b>。コピーを並べず、桁ごとの最小値と引き算で求める。`));
+
+  // 3. ワード内並列の比較
+  const A = [5n, 0n, 1n], C1 = [1n, 1n, 1n];
+  const flags = R.compare(A, C1);
+  assert.equal(R.bits, 3n); assert.equal(flags, 0b100000001n);
+  const pack = xs => xs.reduce((w, a) => w * 16n + a, 0n);
+  const guard = pack(A.map(() => 8n));
+  const lanes = (w, mark) => (w).toString(2).padStart(12, '0').match(/.{4}/g).map(q => mono(mark ? `<b style="color: ${C[4].fg}">${q[0]}</b>${q.slice(1)}` : q, 15)).join('<span style="display: inline-block; width: 10px"></span>');
+  const diff = (pack(A) | guard) - pack(C1);
+  const par = big('ワード内並列', '1 桁 = 3 ビット＋ガード 1 ビット',
+    col(6, line(lab('X＋ガード', 64), lanes(pack(A) | guard, true)), line(lab('− Y', 64), lanes(pack(C1), false)), line(lab('＝', 64), lanes(diff, true)))
+    + note(`残ったガード（青い字）が、その桁で X ≥ Y。${mono('501', 14)} と ${mono('111', 14)} を一度の引き算で比べて、真・偽・真。`));
+
+  // 4. 反射 Gray
+  const idx = ['004', '005', '010', '011'].map(t => [...t].map(BigInt));
+  const codes = idx.map(t => R.gray(t));
+  codes.forEach((c, i) => { if (i) assert.equal(c.filter((d, j) => d !== codes[i - 1][j]).length, 1); });
+  const last = R.gray([5n, 5n, 5n]);
+  assert.deepEqual(last, [5n, 0n, 0n]);
+  assert.equal(S.add(5, 1), 0);
+  const changed = i => (i ? codes[i].map((d, j) => (d !== codes[i - 1][j] ? j : -1)).filter(j => j >= 0) : []);
+  const gray = big('反射 Gray 符号', '次の語へは 1 桁だけ ±1',
+    col(6, ...idx.map((t, i) => line(lab(t.join(''), 40), mono('→', 14, SUB), digits(codes[i], 30, changed(i)))))
+    + note(`太枠が変わった桁。最後の ${mono('500', 14)} から最初の ${mono('000', 14)} へも 1 桁だけ変わり、mod 6 の輪の上では 1 歩（${mono('add(5, 1)', 14)} = 0）。`));
+
+  // 5. Morton 順
+  const cellM = (x, y) => {
+    const code = R.morton([0n, BigInt(x)], [0n, BigInt(y)]);
+    assert.deepEqual(code.map(Number), [0, 0, y, x]);
+    const hit = (x === 5 && y === 0) || (x === 0 && y === 1);
+    return cell(mono(`${y}${x}`, 13, hit ? INK : SUB, hit ? 600 : 400), hit ? C[2].bg : '#ffffff', 32, hit ? MARK : `box-shadow: inset 0 0 0 1px ${RULE}`);
+  };
+  const morton = big('Morton 順', '桁を x・y 交互に並べる',
+    grid('30px repeat(6, 34px)', cell(text('y', 12, SUB), PANEL, 32) + V.map(x => cell(mono(x, 13, SUB), PANEL, 32)).join('')
+      + V.map(y => cell(mono(y, 13, SUB), PANEL, 32) + V.map(x => cellM(x, y)).join('')).join(''), 8)
+    + note(`マスは番号 x + 6y（6 進 2 桁で上が y、下が x）。番号 05 の次は 10 で、格子の上では隣ではない。`));
+
+  // 6. 記号列とトライ
+  const word = [5n, 0n, 1n], ix = R.index(word);
+  assert.equal(ix.rank(1n, 3), 1); assert.equal(ix.select(1n, 0), 2); assert.equal(ix.select(1n, 1), -1);
+  const pos = grid('repeat(3, 34px)', [0, 1, 2].map(i => cell(mono(i, 12, SUB), PANEL, 22)).join('') + word.map(d => dcell(n6(d))).join(''), 8);
+  const count = R.trie([[0n, 1n], [0n, 2n], [1n, 0n]]);
+  assert.equal(count([]), 3); assert.equal(count([0n]), 2); assert.equal(count([1n]), 1); assert.equal(count([3n]), 0);
+  const tn = (x, y, s, n) => `<circle cx="${x}" cy="${y}" r="13" fill="#ffffff" stroke="${INK}" stroke-width="1.5"></circle>${label(n, x, y + 4.5, { fs: 13, color: INK, mono: true, weight: 600 })}${s ? label(s, x, y - 18, { fs: 12, mono: true }) : ''}`;
+  const edge = (x1, y1, x2, y2) => `<path d="M ${x1} ${y1 + 13} L ${x2} ${y2 - 13}" stroke="${SUB}" stroke-width="1.5"></path>`;
+  const trieSvg = svg(170, 120, 'トライ。根は 3 語、枝 0 は 2 語で、その下に 01 と 02、枝 1 は 1 語で、その下に 10', edge(85, 16, 45, 62) + edge(85, 16, 125, 62) + edge(45, 62, 20, 104) + edge(45, 62, 70, 104) + edge(125, 62, 125, 104)
+    + tn(85, 16, '', 3) + tn(45, 62, '', 2) + tn(125, 62, '', 1) + tn(20, 104, '', 1) + tn(70, 104, '', 1) + tn(125, 104, '', 1)
+    + label('0', 58, 42, { fs: 12, mono: true }) + label('1', 112, 42, { fs: 12, mono: true }) + label('1', 25, 86, { fs: 12, mono: true }) + label('2', 64, 86, { fs: 12, mono: true }) + label('0', 132, 86, { fs: 12, mono: true }));
+  const index = big('記号列とトライ', '最大 6 分岐',
+    row(20, col(8, small('位置'), pos), trieSvg)
+    + col(2, ...['rank(1, 3) = 1', 'select(1, 0) = 2', 'select(1, 1) = −1'].map(t => `<div>${mono(t, 13, INK)}</div>`))
+    + note(`左は ${mono('501', 14)} の記号ごとの出現位置。右は ${mono('01・02・10', 14)} のトライで、丸の数は通った語の数。先頭が 0 の語は 2 個。`));
+
+  // 7. 先読み加算
+  const a3 = [5n, 5n, 5n], c3 = [0n, 0n, 0n], sum = R.prefix(a3, c3, 1n);
+  assert.deepEqual(sum, [1n, 0n, 0n, 0n]);
+  const kind = s => (s >= 6n ? 'G' : s === 5n ? 'P' : '·');
+  const sums = a3.map((a, i) => a + c3[i]);
+  const tag = s => cell(mono(s, 14, INK, 600), PANEL, 30);
+  const adder = big('先読み加算', '桁の和 s ≥ 6 で生成 G、s = 5 で伝播 P',
+    grid('64px repeat(4, 38px)',
+      cell(text('A', 13, SUB), PANEL, 30) + cell('', '#ffffff', 30) + a3.map(d => dcell(n6(d), 30)).join('')
+      + cell(text('C ＋ 1', 13, SUB), PANEL, 30) + cell('', '#ffffff', 30) + c3.map(d => dcell(n6(d), 30)).join('')
+      + cell(text('種類', 13, SUB), PANEL, 30) + cell('', '#ffffff', 30) + sums.map(s => tag(kind(s))).join('')
+      + cell(text('和', 13, SUB), PANEL, 30) + sum.map(d => dcell(n6(d), 30)).join(''), 8)
+    + note(`P が並んでも、上位と下位の組 ${mono('(G<sub>H</sub> ∨ P<sub>H</sub>·G<sub>L</sub>, P<sub>H</sub>·P<sub>L</sub>)', 14)} を倍々にまとめて、桁上がりを段の数 2 で求める。`));
+
+  return page({
+    title: '6 進の桁の応用（6 系統）',
+    sub: '0〜5 を位取りの桁として並べたときの使い方。本体の演算（mod 6 の環）とは別に、桁の列を整数・個数・記号として扱う',
+    body: division + cards3(bag, par, gray) + cards3(morton, index, adder),
+    foot: `どの値も cheatsheat/examples/radix.mjs を実行して得たもので、テストは全数照合している。どれも二値 CPU 上の JavaScript のデモで、6 値の信号を使う回路の動作と処理速度は確かめていない。式の出典と検査の件数は cheatsheat/README.md にある。`,
+  });
+}
+
 export const figures = {
   SextNames: { title: 'SextNames', png: 'names.png', html: namesFig() },
   SextRing: { title: 'SextRing', png: 'ring.png', html: ringFig() },
@@ -440,4 +557,5 @@ export const figures = {
   SextOnlySix: { title: 'SextOnlySix', png: 'only_six.png', html: onlyFig() },
   SextLights: { title: 'SextLights', png: 'lights.png', html: lightsFig() },
   SextReadings: { title: 'SextReadings', png: 'readings.png', html: readingsFig() },
+  SextApplied: { title: 'SextApplied', png: 'applied.png', html: appliedFig() },
 };

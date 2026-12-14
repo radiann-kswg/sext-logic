@@ -1,6 +1,7 @@
 // キャンバス「リポジトリ README 図解」の project/canvas.json に、sext-logic のページと図の枠を書き足す。
 // 使い方: node canvas-index.mjs <読み出した canvas.json> <書き出し先の canvas.json>
 // 図の高さは out/sext/sizes.json（node build.mjs sext が書く）から取る。ほかのページの枠には触れない。
+// すでにある枠は、人がキャンバス上で変えた位置と頁（2026-12-13 に用途別の頁へ分けた）を保つ。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,11 +17,18 @@ const titles = {
   SextNames: '値と名前の早見表', SextRing: '輪の演算',
   SextChain: '一列の論理', SextSystems: '含意と、ほかの体系の演算', SextLet: '先行する六値論理 LET_K⁺', SextArith: '環の演算と 2×3',
   SextBalanced: '平衡 6 進の桁との対応', SextOnlySix: '6 つの値だからこそ', SextLights: '歩数と R・G・B の点灯', SextReadings: '値の読み方',
+  SextApplied: '6 進の桁の応用',
 };
+// 新しい枠を置く頁（既定は sext）。頁が無ければ作る
+const pageOf = { SextApplied: ['sext-applied', 'sext-logic：応用例'] };
 const names = Object.keys(titles);
 for (const n of names) if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs sext`);
 
 if (!index.pages.some(p => p.id === 'sext')) index.pages.push({ id: 'sext', name: 'sext-logic' });
+for (const n of names) {
+  const [id, name] = pageOf[n] ?? [];
+  if (id && !index.boards[`${n}.dc.html`] && !index.pages.some(p => p.id === id)) index.pages.push({ id, name });
+}
 const W = 1128, GAP_X = 80, GAP_Y = 160;
 // 1 段目は README の冒頭の 2 枚、2 段目からは「詳しく」の図を 4 枚ずつ
 const rows = [names.slice(0, 2)];
@@ -29,9 +37,11 @@ let y = 0;
 for (const r of rows) {
   r.forEach((n, i) => {
     const key = `${n}.dc.html`;
-    // 人がキャンバス上で動かした枠は位置を保ち、高さと名前だけ更新する
+    // 人がキャンバス上で動かした枠は位置と頁を保ち、高さと名前だけ更新する
     const old = index.boards[key];
-    index.boards[key] = { ...(old ?? { x: i * (W + GAP_X), y }), w: W, h: sizes[n].h, title: titles[n], page: 'sext' };
+    const page = old?.page ?? pageOf[n]?.[0] ?? 'sext';
+    const at = old ?? (pageOf[n] ? { x: 0, y: 0 } : { x: i * (W + GAP_X), y });
+    index.boards[key] = { ...at, w: W, h: sizes[n].h, title: titles[n], page };
     if (!index.order.includes(key)) index.order.push(key);
   });
   y += Math.max(...r.map(n => sizes[n].h)) + GAP_Y;
