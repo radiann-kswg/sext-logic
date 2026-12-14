@@ -1,6 +1,6 @@
-# 6進の応用例を試す
+# 6 進の応用例を試す
 
-[本体の値と演算](../README.md)では、値は 0〜5。`multiply(2,3)=0` は法6の環の積。`divide` が扱う除数は可逆な 1 と 5 だけで、`divide(1,5)=5`。整数の 1÷5 の商は 0。 [実装](../js/sext.js)と[演算表](../docs/OPERATIONS.md)も参照。上位桁を保った多桁整数の乗除算は独立に計算する。
+[本体](../README.md)の `multiply`・`divide` は 6 で割った余りの演算で（`multiply(2, 3)` は 0、`divide(1, 5)` は 5）、ここでは 0〜5 を桁として並べ、桁上がりを残した整数の積と商を扱う（1 ÷ 5 の商は 0）。
 
 ## まず試す
 
@@ -18,19 +18,28 @@ powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1
 dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj
 ```
 
-![6 進の桁の応用 6 系統。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](../docs/design/images/applied.png)
+![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](../docs/design/images/applied.png)
 
-[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。テストは `npm test` にも入っている。C# 版では null の桁列が `ArgumentNullException`、範囲外の値が `ArgumentOutOfRangeException`、長さの不一致が `ArgumentException` になる（BigInteger 以外の桁や穴のある配列は型で受け付けない）。すべて二値 CPU 上で行う本調査のデモで、物理的な6値信号の実験や速度測定は含まない。
+[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数（Number）。テストは `npm test` にも入っている。
 
-## 1. 5（6進）で割る商を、積の左 2 桁から読む
+| 渡したもの | JavaScript | C# |
+| --- | --- | --- |
+| 範囲外の値 | `RangeError` | `ArgumentOutOfRangeException` |
+| 長さの合わない桁列 | `RangeError` | `ArgumentException` |
+| BigInt 以外の桁、穴のある配列 | `RangeError` | 型で受け付けない（`BigInteger[]`） |
+| null の桁列 | `RangeError` | `ArgumentNullException` |
 
-式の定数は十進。符号なし 2 桁、`n = 0…35`、`y = 5`。各桁は 0〜5。平衡桁や 1-of-6 符号への変換は行わない。
+すべて二値 CPU 上で行うデモで、物理的な 6 値信号の実験や速度測定は含まない。
+
+## 1. 5 で割る商を、積の上位 2 桁から読む
+
+式の定数は十進。符号なし 2 桁、`n = 0…N`（N = 35）、`y = 5`。各桁は 0〜5。平衡桁や 1-of-6 符号への変換は行わない。
 
 1. `B = 6^3 = 216`、`x = ceil(B/y) = 44` とする。`n×x` を丸めず 5 桁確保する。
-2. 右 3 桁を落とし、残りを商 q とする。`e = xy−B = 4` なので `Ne = 140 < 216`。誤差 `ne/(yB)` は次の整数までの最小距離 `1/y` より小さい。補正は不要。
-3. 余りは `r = n−qy`。同じ条件なら下位桁 L だけでも `floor(Ly/B) = r` となる。実際 `Ly = rB + ne`。最近整数へは `2r ≥ y` のときだけ 1 を足す（丁度半分は上）。定数 `11`（6進）倍なら 1 桁左へ送り元の数を足す。最大入力を幅 2 桁のまま処理すると桁があふれる。
+2. 下位 3 桁を落とし、残りを商 q とする。`e = xy−B = 4` なので `Ne = 140 < 216`。誤差 `ne/(yB)` は次の整数までの最小距離 `1/y` より小さい。補正は不要。
+3. 余りは `r = n−qy`。同じ条件なら下位桁 L だけでも `floor(Ly/B) = r` となる。実際 `Ly = rB + ne`。最近整数へは `2r ≥ y` のときだけ 1 を足す（丁度半分は上）。定数 `11`（6 進）倍なら 1 桁左へ送り元の数を足す。最大入力を幅 2 桁のまま処理すると桁があふれる。
 
-4 × 112 と 5 × 112 の間で商が 0 から 1 に変わる。下表は中央列だけが6進。`│` は読み取り位置を示す。
+4 × 112 と 5 × 112 の間で商が 0 から 1 に変わる。下表は中央列だけが 6 進。`│` は読み取り位置を示す。
 
 | n | 入力 × 乗数 = 上位│下位 | 商 | 余り |
 |---:|:---|---:|---:|
@@ -68,7 +77,7 @@ dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj
 | 5 トライ | 1 桁を枝とする最大 6 分岐の木。01・02・10 のうち先頭が 0 の語は 2 個。接頭辞の長さだけ枝をたどり、節点の通過数を返す。 | 空接頭辞は全件、重複はその回数だけ数える。枝がなければ 0。全接頭辞を線形走査と比較。 |
 | 6 先読み加算 | 局所和 s が 6 以上なら生成 G、ちょうど 5 なら伝播 P（G と重ならない取り方。原典の図の `s ≥ 5` と結果は同じ）。上位 H と下位 L を `(GH ∨ PH·GL, PH·PL)` で結合。`555 + 000 + 1 = 1000`。 | 2 項と 0/1 の入力キャリーで全 93312 件をリップル・整数和と比較。冗長桁、3 項加算、GF(2) 多項式積には適用しない。 |
 
-[2〜7進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
+[2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
 
 ## 出典と適用範囲
 
@@ -77,7 +86,7 @@ dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj
 - 整数は [Lemire ほか §4.1–4.2、定理1・2](https://arxiv.org/pdf/2012.12369v3#page=6) の商と余りの条件を参照。シフト加算と丸めは位取りと余りから導出。
 - 集合は [Girish & John §2](https://www.uav.ro/jour/index.php/tamcs/article/download/2146/1930#page=3) の上限付き多重集合、ワードは [Vigna §4](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf) の二進フィールド比較を参照。
 - [Bouyuklieva ほか 定理2・式(2)](https://www.mdpi.com/1999-4893/17/7/311) の反射 Gray と [Dick §2.3](https://arxiv.org/pdf/1007.0842v4#page=10) の桁交互配置を参照。格子の読み方は本調査の一般化。
-- [Ferragina ほか §3.1–3.2](https://www.cs.helsinki.fi/u/vmakinen/papers/talg07.pdf) の多記号列への問い合わせを、ここでは位置列で実装。論文の圧縮木は実装していない。トライは [Sedgewick・Wayne §5.2 の TrieST](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java#L47-L162) の256分岐と keysWithPrefix を参考に、キーを桁列に変え、接頭辞に一致する語数を保持する。
+- [Ferragina ほか §3.1–3.2](https://www.cs.helsinki.fi/u/vmakinen/papers/talg07.pdf) の多記号列への問い合わせを、ここでは位置列で実装。論文の圧縮木は実装していない。トライは [Sedgewick・Wayne §5.2 の TrieST](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java#L47-L162) の 256 分岐と keysWithPrefix を参考に、キーを桁列に変え、接頭辞に一致する語数を保持する。
 - [Weinberger, Circuits For Any Radix](https://patents.google.com/patent/US3983382A/en) と [Brent & Kung §§3–4](https://maths-people.anu.edu.au/brent/pd/rpb060.pdf) を参照。ここでは区間長を倍にする論理シミュレーションを行い、特定回路の配線や遅延は再現しない。
 
 ## 6 進の先行例と、確かめていないこと
