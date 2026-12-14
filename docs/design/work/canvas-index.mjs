@@ -19,11 +19,17 @@ const titles = {
   SextBalanced: '平衡 6 進の桁との対応', SextOnlySix: '6 つの値だからこそ', SextLights: '歩数と R・G・B の点灯', SextReadings: '値の読み方',
   SextApplied: '6 進の桁の応用',
   SextDivide: '商と余りの条件',
+  SextGuards: '受け付ける値と、値の無い計算', SextMap: '演算の地図',
+  SextPackages: '2 つのソースと 4 つの入れ方', SextChecks: '確かめ方と、作り直すもの',
 };
 // 新しい枠を置く頁（既定は sext）。頁が無ければ作る
 const pageOf = {
   SextApplied: ['sext-applied', 'sext-logic：応用例'],
   SextDivide: ['sext-applied', 'sext-logic：応用例'],
+  SextGuards: ['sext', 'sext-logic：値と読み方'],
+  SextMap: ['sext', 'sext-logic：値と読み方'],
+  SextPackages: ['sext-usage', 'sext-logic：使い方と確かめ方'],
+  SextChecks: ['sext-usage', 'sext-logic：使い方と確かめ方'],
 };
 const names = Object.keys(titles);
 for (const n of names) if (!sizes[n]) throw new Error(`sizes.json に ${n} が無い。先に node build.mjs sext`);
@@ -37,7 +43,7 @@ const W = 1128, GAP_X = 80, GAP_Y = 160;
 // 1 段目は README の冒頭の 2 枚、2 段目からは「詳しく」の図を 4 枚ずつ
 const rows = [names.slice(0, 2)];
 for (let i = 2; i < names.length; i += 4) rows.push(names.slice(i, i + 4));
-// 専用の頁へ足す新しい枠は、その頁にある枠の右へ並べる
+// 頁を決めてある新しい枠は、その頁にある枠の右へ並べる
 function nextOnPage(page) {
   const right = Object.values(index.boards).filter(o => o.page === page).map(o => o.x + o.w + GAP_X);
   return { x: right.length ? Math.max(...right) : 0, y: 0 };
