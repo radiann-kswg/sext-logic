@@ -49,10 +49,12 @@ const sizes = existsSync(sizesPath) ? JSON.parse(readFileSync(sizesPath, 'utf8')
 for (const [name, fig] of Object.entries(figures)) {
   if (only.length && !only.includes(name)) continue;
   const file = join(out, `${name}.html`);
-  writeFileSync(file, plain(fig.html.replace('{{H}}', 'auto'), '<script>document.title = "H=" + Math.ceil(document.body.firstElementChild.getBoundingClientRect().height) + ";W=" + document.documentElement.scrollWidth</script>\n'));
+  writeFileSync(file, plain(fig.html.replace('{{H}}', 'auto'), '<script>const F = Math.min(...[...document.querySelectorAll("*")].filter(e => !e.closest("sub, sup") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize))); document.title = "H=" + Math.ceil(document.body.firstElementChild.getBoundingClientRect().height) + ";W=" + document.documentElement.scrollWidth + ";F=" + F</script>\n'));
   const dom = chrome(['--window-size=1128,400', '--dump-dom', pathToFileURL(file).href]);
-  const [, h, w] = dom.match(/<title>H=(\d+);W=(\d+)<\/title>/);
+  const [, h, w, f] = dom.match(/<title>H=(\d+);W=(\d+);F=([\d.]+)<\/title>/);
   if (+w > 1128) throw new Error(`${name}: 幅 ${w}px が 1128px を超えている`);
+  // 文字の下限: GitHub の本文幅（約 830px）に縮めても 12px 弱で読めるように、1128px の図で 16px 以上（添字の sub・sup は除く）
+  if (+f < 16) throw new Error(`${name}: ${f}px の文字がある（下限は 16px）`);
   const body = fig.html.replace('{{H}}', `${h}px`);
   writeFileSync(file, plain(body));
   writeFileSync(join(canvas, `${name}.dc.html`), dc(fig.title, body, h));
