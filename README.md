@@ -329,7 +329,7 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 | `opposite` | `x + 3` | 輪の正反対（3 歩先） |
 | `advantage(a, b)` | | 相性。1・2 歩先なら 1、4・5 歩先なら −1、同じ値と 3 歩先は 0 |
 
-範囲の外の値や整数でない値を渡すと、JavaScript は `RangeError`、C# は `ArgumentOutOfRangeException` です。逆数が無いときは、JavaScript は理由を書いた `RangeError`、C# は 0 に `DivideByZeroException`、2・3・4 に `ArgumentException` です。
+範囲外の値と、逆数の無い値を渡したときの言語ごとの知らせ方は、README の「範囲外の値と、値の無い計算」の表にあります。
 
 表と出典の正本は [docs/OPERATIONS.md](docs/OPERATIONS.md) です。
 

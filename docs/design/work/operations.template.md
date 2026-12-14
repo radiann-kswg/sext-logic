@@ -1,3 +1,5 @@
+> これは docs/OPERATIONS.md の雛形です。読むのは [OPERATIONS.md](../../OPERATIONS.md) のほうです（`node docs/design/work/operations.mjs` で、表のマスを埋めて組み立てます。この行は組み立てで消えます）。
+
 # 演算の仕様
 
 sext-logic が持つすべての演算の表です。値は 0〜5 の 6 つの整数です。JavaScript（`js/sext.js`）と C#（`unity/Runtime/SextLogic.cs`）は、どちらもこの表と同じ結果を返します。
@@ -6,18 +8,19 @@ sext-logic が持つすべての演算の表です。値は 0〜5 の 6 つの�
 - このファイルの表が正本です。表のマスは `js/sext.js` の実行結果から生成しています（`node docs/design/work/operations.mjs`）。
 - 2 入力の表は、行が a（左）、列が b（右）です。`—` は結果が無いマスです。
 
-## 4 つの見方
+## 5 つの見方
 
-同じ 6 つの値を、4 通りに見ます。
+同じ 6 つの値を、5 通りに見ます。
 
 | 見方 | 並べ方 | 演算 |
 | --- | --- | --- |
 | 一列 | 0 < 1 < 2 < 3 < 4 < 5 と一列にする。0 が偽の端、5 が真の端 | `not` `and` `or` `nand` `nor` `xor` `xnor` `implies` `impliesLukasiewicz` `andLukasiewicz` `orLukasiewicz` `impliesGodel` `impliesSugihara` `median` |
+| 証拠と真理 | 先行する六値論理 LET_K⁺ の、肯定と否定の証拠の組で決める | `notLet` `andLet` `orLet` `impliesLet` `classical` |
 | 環 | 6 で割った余りの計算 | `add` `subtract` `negate` `multiply` `inverse` `divide` |
 | 2×3 | 2 つの値と 3 つの値の組に分ける | `mod2` `mod3` `fromResidues` `high` `low` `fromDigits` |
 | 輪 | 1 を足す向きに輪にし、何歩離れているかで決める | `relation` `opposite` `advantage` |
 
-このほかに、先行する六値論理 LET_K⁺ の演算（`notLet` `andLet` `orLet` `impliesLet` `classical`）と、平衡 6 進の桁との変換（`fromLeft` `toLeft` `fromRight` `toRight`）があります。
+このほかに、平衡 6 進の桁との変換（`fromLeft` `toLeft` `fromRight` `toRight`）があります。
 
 ## 一覧
 
@@ -48,7 +51,7 @@ sext-logic が持つすべての演算の表です。値は 0〜5 の 6 つの�
 | `opposite` | `x + 3` | 輪の正反対（3 歩先） |
 | `advantage(a, b)` | | 相性。1・2 歩先なら 1、4・5 歩先なら −1、同じ値と 3 歩先は 0 |
 
-範囲の外の値や整数でない値を渡すと、JavaScript は `RangeError`、C# は `ArgumentOutOfRangeException` です。逆数が無いときは、JavaScript は理由を書いた `RangeError`、C# は 0 に `DivideByZeroException`、2・3・4 に `ArgumentException` です。
+範囲外の値と、逆数の無い値を渡したときの言語ごとの知らせ方は、README の「範囲外の値と、値の無い計算」の表にあります。
 
 ## 一列の論理
 
@@ -195,7 +198,7 @@ balanced-radix の 6 進は、左寄せ（桁が −3〜2）と右寄せ（桁�
 - **割り算ができない値がある。** 6 = 2 × 3 なので、2・3・4 は 0 でないのに逆数を持ちません。五値・七値では、0 以外のどの値でも割れます。
 - **2 つの値と 3 つの値の組に分かれる。** 余りの組でも桁の組でも、6 つの値は 2 × 3 の組に過不足なく対応します。
 - **1 歩ずつ巡ると 6 つすべてを通り、2 歩ずつだと 3 つ、3 歩ずつだと 2 つしか通らない。** 2 歩ずつの輪は 0→2→4 と 1→3→5 の 2 組、3 歩ずつの組は 0↔3、1↔4、2↔5 の 3 組です。
-- **全員が同じ数だけ勝つ、引き分けの無い総当たりは作れない。** 違う 2 つの値の組は 15 組で、6 つに等しく配ると 2.5 勝になるからです。正反対の 3 組を引き分けにすると、どの値も 2 勝 2 敗 1 分になります（下の `advantage`）。
+- **全員が同じ数だけ勝つ、互角の無い総当たりは作れない。** 違う 2 つの値の組は 15 組で、6 つに等しく配ると 2.5 勝になるからです。正反対の 3 組を互角にすると、どの値も有利 2・不利 2・互角 1 になります（下の `advantage`）。
 - **Łukasiewicz の演算で閉じる部分は、両端だけか全体かのどちらか。** 0・5 を含み `not` と `impliesLukasiewicz` で閉じる集まりは、{0, 5} と全体の 2 つだけです。段の数 5 が素数だからです。七値では {0, 3, 6} と {0, 2, 4, 6} も閉じます。
 
 ## 輪の演算（光の六色の名前による読み方）
@@ -247,7 +250,7 @@ C# の enum `Sext` は、この色の名前を要素名にしています。演�
 
 {{grid 3＋3 @names :: [0, 0, 1, 0, -1, 0][relation(a, b)]}}
 
-**1＋5。** 0〜4 を木・火・土・金・水、5 を中心の中立属性と読みます。外周の勝敗は quint-logic の `prevail` と同じ（5 で割った差が 2・4 なら a、1・3 なら b）で、中心と外周は互角です。外周は 2 勝 2 敗 1 分、中心は 5 分です。
+**1＋5。** 0〜4 を木・火・土・金・水、5 を中心の中立属性と読みます。外周の勝敗は quint-logic の `prevail` と同じ（5 で割った差が 2・4 なら a、1・3 なら b）で、中心と外周は互角です。外周は有利 2・不利 2・互角 1、中心は互角 5 です。
 
 {{grid 1＋5 :: a === 5 || b === 5 || a === b ? 0 : [0, -1, 1, -1, 1][(b - a + 5) % 5]}}
 

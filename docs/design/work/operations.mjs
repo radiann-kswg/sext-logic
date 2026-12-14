@@ -33,5 +33,7 @@ function expand(_, kind, body) {
   }
 }
 
-const template = readFileSync(new URL('operations.template.md', import.meta.url), 'utf8');
+// 雛形の冒頭の「これは雛形です」の 1 行は、組み立てた OPERATIONS.md には出さない
+const template = readFileSync(new URL('operations.template.md', import.meta.url), 'utf8').replace(/^> これは docs\/OPERATIONS\.md の雛形です。[^\n]*\r?\n\r?\n/, '');
+if (!template.startsWith('# ')) throw new Error('operations.template.md の冒頭の注記を外せなかった');
 writeFileSync(new URL('../../OPERATIONS.md', import.meta.url), template.replace(/\{\{(\w+) ([^}]+)\}\}/g, expand));
