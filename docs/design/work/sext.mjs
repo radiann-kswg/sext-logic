@@ -1,4 +1,4 @@
-// README の図（11 枚）。node build.mjs sext で書き出す。
+// README の図（12 枚）。node build.mjs sext で書き出す。
 // 図に書く値・表・文は、実装（js/sext.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import * as S from '../../../js/sext.js';
@@ -546,6 +546,70 @@ function appliedFig() {
   });
 }
 
+function divideFig() {
+  // 上位桁で割る: 商の条件 Te < B と、余りの条件 Ne < B（Lemire ほか 定理1・2）
+  const B = 6n ** 3n;
+  const cases = [
+    { name: '主例（cheatsheat の設定）', N: R.N, y: R.y, x: R.x },
+    { name: '条件を変えた例', N: 30n, y: 16n, x: 14n, n: 27n },
+  ].map(c => {
+    assert.equal(c.x, (B + c.y - 1n) / c.y); // x は B / y の切り上げ
+    const e = c.x * c.y - B, T = c.N - (c.N + 1n) % c.y;
+    let quotient = true, remainder = true;
+    for (let n = 0n; n <= c.N; n++) {
+      if (n * c.x / B !== n / c.y) quotient = false;
+      if ((n * c.x % B) * c.y / B !== n % c.y) remainder = false;
+    }
+    assert.equal(quotient, T * e < B); // 定理1: 商は Te < B が必要十分
+    assert.equal(remainder, c.N * e < B); // 定理2: 直接の余りは Ne < B が必要十分
+    return { ...c, e, T, Te: T * e, Ne: c.N * e, quotient, remainder };
+  });
+  const [main, alt] = cases;
+  assert.deepEqual([main.e, main.T, main.Te, main.Ne, main.quotient, main.remainder], [4n, 34n, 136n, 140n, true, true]);
+  assert.deepEqual([alt.e, alt.T, alt.Te, alt.Ne, alt.quotient, alt.remainder], [8n, 15n, 120n, 240n, true, false]);
+  // 反例 n = 27 の読み方
+  const n = alt.n, p = n * alt.x, q = p / B, low = p % B, wrong = low * alt.y / B;
+  assert.deepEqual([p, q, low, wrong, n % alt.y, n - q * alt.y], [378n, 1n, 162n, 12n, 11n, 11n]);
+  assert.equal(p.toString(6), '1430');
+  // 主例では直接の余りが合うことを実装でも確かめる
+  for (let m = 0n; m <= R.N; m++) assert.equal(R.direct(m), m % R.y);
+
+  const OK = C[2], NG = C[0];
+  const W0 = 440, SCALE = 280, px = v => 12 + Number(v) * (W0 - 70) / SCALE;
+  const gauge = c => {
+    const bar = (v, y, name) => {
+      const t = v < B ? OK : NG;
+      return `<rect x="${px(0)}" y="${y}" width="${(px(v) - px(0)).toFixed(1)}" height="22" rx="4" fill="${t.bg}"></rect>`
+        + `<rect x="${(px(v) - 3).toFixed(1)}" y="${y}" width="3" height="22" fill="${t.dot}"></rect>`
+        + label(name, px(0) + 8, y + 15.5, { anchor: 'start', fs: 13, color: INK, mono: true, weight: 600 })
+        + label(`${v}`, px(v) + 8, y + 15.5, { anchor: 'start', fs: 13, color: t.fg, mono: true, weight: 600 });
+    };
+    return svg(W0, 104, `${c.name}。Te = ${c.Te}、Ne = ${c.Ne}、B = 216`,
+      bar(c.Te, 14, 'Te') + bar(c.Ne, 46, 'Ne')
+      + `<path d="M ${px(B).toFixed(1)} 6 L ${px(B).toFixed(1)} 78" stroke="${INK}" stroke-width="2" stroke-dasharray="4 4"></path>`
+      + `<path d="M ${px(0)} 78 L ${W0 - 12} 78" stroke="${RULE}" stroke-width="1"></path>`
+      + label('B = 216', px(B), 97, { fs: 13, color: INK, mono: true, weight: 600 })
+      + label('0', px(0), 97, { fs: 12, mono: true }));
+  };
+  const verdict = (ok, s) => `<div style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 60px; border-radius: 6px; background: ${(ok ? OK : NG).bg}; text-align: center; line-height: 26px">${mono(ok ? '一致' : '不一致', 13, (ok ? OK : NG).fg, 600)}</span>${text(s)}</div>`;
+  const params = c => grid('repeat(5, 1fr)',
+    ['N', 'y', 'x', 'e = xy − B', 'T'].map(h => cell(text(h, 12, SUB), PANEL, 28)).join('')
+    + [c.N, c.y, c.x, c.e, c.T].map(v => cell(mono(v, 15, INK, 600), '#ffffff', 34, `box-shadow: inset 0 0 0 1px ${RULE}`)).join(''), 8);
+  const caseCard = (c, extra) => card(col(14, serifH(c.name, 17), params(c), gauge(c),
+    col(6, verdict(c.quotient, `商（上の桁）：0〜${c.N} の全 ${c.N + 1n} 入力`), verdict(c.remainder, `下位桁から読む余り：同じ全 ${c.N + 1n} 入力`)), extra), 488);
+
+  const mainNote = note(`Ne = 140 < 216 なので、商も余りも下位桁から求まる（デモの ${mono('high', 14)}・${mono('direct', 14)}）。`);
+  const altNote = note(`n = 27：27 × 14 = 378 = ${mono('1│430', 14)}（6 進）。商は上の ${mono('1', 14)} で正しいが、下位 ${mono('430', 14)} = 162 から読む余りは 162 × 16 ÷ 216 = <b>12</b>（正解 11）。余りは商から ${mono('n − q·y', 14)} = 27 − 16 = 11 と引き戻せる。`);
+
+  return page({
+    title: '上位の桁で割るときの、商の条件と余りの条件',
+    sub: 'x = ⌈B ÷ y⌉、B = 6³ = 216 として、n·x を B で割る。商は Te < B、下位桁から読む余りは Ne < B のときだけ全入力で正しい',
+    body: `<div style="display: flex; gap: 24px; align-items: stretch">${caseCard(main, mainNote)}${caseCard(alt, altNote)}</div>`
+      + note(`T = N − ((N + 1) mod y)：N 以下で、y で割った余りが y − 1 になる最大の数。T ≤ N なので Ne < B なら Te < B も成り立つが、逆は成り立たない（右の例）。`),
+    foot: `条件は Lemire・Bartlett・Kaser「Integer Division by Constants: Optimal Bounds」（arXiv:2012.12369v3）の定理 1・2 を 6 進に当てはめたもの。一致・不一致は、図を作るときに全入力を実際に割って確かめた。`,
+  });
+}
+
 export const figures = {
   SextNames: { title: 'SextNames', png: 'names.png', html: namesFig() },
   SextRing: { title: 'SextRing', png: 'ring.png', html: ringFig() },
@@ -558,4 +622,5 @@ export const figures = {
   SextLights: { title: 'SextLights', png: 'lights.png', html: lightsFig() },
   SextReadings: { title: 'SextReadings', png: 'readings.png', html: readingsFig() },
   SextApplied: { title: 'SextApplied', png: 'applied.png', html: appliedFig() },
+  SextDivide: { title: 'SextDivide', png: 'divide.png', html: divideFig() },
 };

@@ -6,7 +6,7 @@
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sext.js` と `skills/sext-logic/scripts/sext-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 2 つに有利、2 つに不利で、補色とは互角」「太枠の 2 マスだけが、一列の and と違う」「1 歩先は点灯が 1 つだけ変わる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
-図 1・2 は README の冒頭に、図 3〜11 は README の「詳しく」の章の中に置いています。図 11 は [cheatsheat/README.md](../../../cheatsheat/README.md) にも置いています。
+図 1・2 は README の冒頭に、図 3〜11 は README の「詳しく」の章の中に置いています。図 11 は [cheatsheat/README.md](../../../cheatsheat/README.md) にも置き、図 12 は cheatsheat/README.md の「商の条件と余りの条件の違い」にだけ置いています。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
@@ -21,24 +21,25 @@
 | 9 | `lights.png` | SextLights | 解釈の一例。光の六色の R・G・B の点灯と、1 歩先・2 歩先・3 歩先の相手 | `README.md`「輪の演算（光の六色の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 10 | `readings.png` | SextReadings | 解釈の一例。六曜の月と日の表、ほかのすくみの案（3＋3・1＋5）の表、名前の候補 | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「値の読み方（解釈の一例）」 |
 | 11 | `applied.png` | SextApplied | 6 進の桁の応用 6 系統。÷5 を ×112（十進 44）と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算。値はすべて `cheatsheat/examples/radix.mjs` の実行結果 | `README.md`「応用例（6 進の桁として使う）」、`cheatsheat/README.md` |
+| 12 | `divide.png` | SextDivide | 商と余りの条件。本文の例（N=35、y=5、x=44）と反例（N=30、y=16、x=14）の Te・Ne を B=216 と並べ、商と直接余りが全件一致するかを示す。値は `cheatsheat/examples/radix.mjs` と全数計算で確かめる | `cheatsheat/README.md`「商の条件と余りの条件の違い」（Lemire ほか arXiv:2012.12369v3 定理1・2） |
 
-書き出し: 図 1〜10 は 2026-12-07（v0.1.0 に対応）、図 11 は 2026-12-14。
+書き出し: 図 1〜10 は 2026-12-07（v0.1.0 に対応）、図 11・12 は 2026-12-14。
 
 ## 図の直し方
 
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs sext           # 11 枚すべて
+node docs/design/work/build.mjs sext           # 12 枚すべて
 node docs/design/work/build.mjs sext SextRing  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/sext.mjs` | 11 枚の図の定義。`js/sext.js`・式評価スクリプト・`cheatsheat/examples/radix.mjs` を実行して値と表を作り、図の文を `assert` で確かめる |
+| `work/sext.mjs` | 12 枚の図の定義。`js/sext.js`・式評価スクリプト・`cheatsheat/examples/radix.mjs` を実行して値と表を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sext/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、11 枚の枠（高さと名前）を書き足す。すでにある枠は位置と頁を保ち、高さと名前だけ直す。新しい枠は図ごとに決めた頁（無ければ作る）に置く |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、12 枚の枠（高さと名前）を書き足す。すでにある枠は位置と頁を保ち、高さと名前だけ直す。新しい枠は図ごとに決めた頁（無ければ作る）に置く |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sext.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Sext*.dc.html` をキャンバスの `project/` へ送ります。
