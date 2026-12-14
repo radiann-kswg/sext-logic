@@ -6,12 +6,12 @@
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sext.js` と `skills/sext-logic/scripts/sext-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 2 つに有利、2 つに不利で、補色とは互角」「太枠の 2 マスだけが、一列の and と違う」「1 歩先は点灯が 1 つだけ変わる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
-図 1・2 は README の冒頭に、図 3〜11 と図 13〜16 は README の「詳しく」の章の中に置いています。図 11 は [cheatsheat/README.md](../../../cheatsheat/README.md) にも置き、図 12 は cheatsheat/README.md の「商の条件と余りの条件の違い」にだけ置いています。
+README の冒頭（「まず試す」まで）には図を置かず、図 12 を除く 15 枚を README の「詳しく」の章の中に置いています。図 11 は [cheatsheat/README.md](../../../cheatsheat/README.md) にも置き、図 12 は cheatsheat/README.md の「商の条件と余りの条件の違い」にだけ置いています。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
-| 1 | `names.png` | SextNames | 6 つの値それぞれの、JavaScript と C# の定数（先行する六値論理 LET_K⁺ の名前・光の六色の名前）と、式評価で書ける語。同じ演算の 3 つの書き方、式評価だけの記号と日本語名 | `README.md`「6 つの値」「値の名前と予約語」、`skills/sext-logic/SKILL.md`「式を評価するとき」 |
-| 2 | `ring.png` | SextRing | 6 つの値の輪。1 歩先・2 歩先に有利、3 歩先（補色）とは互角。`advantage(a, b)` の表と、`opposite(x)`・`add(x, 1)` の表 | `README.md`「演算の早見表」「輪の演算（光の六色の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
+| 1 | `names.png` | SextNames | 6 つの値それぞれの、JavaScript と C# の定数（先行する六値論理 LET_K⁺ の名前・光の六色の名前）と、式評価で書ける語。同じ演算の 3 つの書き方、式評価だけの記号と日本語名 | `README.md`「値の名前と予約語」、`skills/sext-logic/SKILL.md`「式を評価するとき」 |
+| 2 | `ring.png` | SextRing | 6 つの値の輪。1 歩先・2 歩先に有利、3 歩先（補色）とは互角。`advantage(a, b)` の表と、`opposite(x)`・`add(x, 1)` の表 | `README.md`「輪の演算（光の六色の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 3 | `chain_logic.png` | SextChain | 一列の論理。`not` の表と、`and`・`or`・`nand`・`nor`・`xor` の 6×6 の表 | `README.md`「一列の論理」、`docs/OPERATIONS.md`「一列の論理」 |
 | 4 | `chain_systems.png` | SextSystems | 含意の 4 通り（`implies`・`impliesLukasiewicz`・`impliesGodel`・`impliesSugihara`）と、`andLukasiewicz`・`orLukasiewicz` の表。a = 2、b = 1 のマスに太枠 | `README.md`「含意と、ほかの体系の演算」、`docs/OPERATIONS.md`「一列の論理」 |
 | 5 | `let.png` | SextLet | LET_K⁺。6 つの値の、肯定の証拠・否定の証拠・古典性。上下の関係（2 と 3 は上下が決まらない）。`andLet`・`orLet`・`impliesLet`・`notLet`・`classical` の表 | `README.md`「先行する六値論理との対応」、`docs/OPERATIONS.md`「証拠と真理の論理 LET_K⁺」 |
@@ -20,7 +20,7 @@
 | 8 | `only_six.png` | SextOnlySix | 6 つの値だからこそ。否定で動かない値が無い、2 歩ずつ・3 歩ずつの巡り方、2・3・4 では割れない、引き分け無しでは勝ち数をそろえられない | `README.md`「6 つの値だからこそ」、`docs/OPERATIONS.md`「6 つの値だからこそ」 |
 | 9 | `lights.png` | SextLights | 解釈の一例。光の六色の R・G・B の点灯と、1 歩先・2 歩先・3 歩先の相手 | `README.md`「輪の演算（光の六色の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 10 | `readings.png` | SextReadings | 解釈の一例。六曜の月と日の表、ほかのすくみの案（3＋3・1＋5）の表、名前の候補 | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「値の読み方（解釈の一例）」 |
-| 11 | `applied.png` | SextApplied | 6 進の桁の応用 6 系統。÷5 を ×112（十進 44）と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算。値はすべて `cheatsheat/examples/radix.mjs` の実行結果 | `README.md`「応用例（6 進の桁として使う）」、`cheatsheat/README.md` |
+| 11 | `applied.png` | SextApplied | 6 進の桁の応用 6 系統。÷5 を ×112（十進 44）と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算。値はすべて `cheatsheat/examples/radix.mjs` の実行結果 | `README.md`「応用例（6 進の桁）」、`cheatsheat/README.md` |
 | 12 | `divide.png` | SextDivide | 商と余りの条件。本文の例（N=35、y=5、x=44）と反例（N=30、y=16、x=14）の Te・Ne を B=216 と並べ、商と直接余りが全件一致するかを示す。値は `cheatsheat/examples/radix.mjs` と全数計算で確かめる | `cheatsheat/README.md`「商の条件と余りの条件の違い」（Lemire ほか arXiv:2012.12369v3 定理1・2） |
 | 13 | `guards.png` | SextGuards | 受け付ける値と、値の無い計算。`not` に −1・0〜5・6・2.5・`'3'`・`true`・`-0` を渡した結果、x に 0〜5 を掛けて現れる値と逆数の有無、範囲外の値と値の無い計算を言語ごとにどう知らせるかの表。C# の例外の名前は `unity/Runtime/SextLogic.cs` に、終了コード 2 は式評価スクリプトに書かれていることを確かめる | `README.md`「範囲外の値と、値の無い計算」 |
 | 14 | `map.png` | SextMap | 演算の地図。41 の関数を、見方（一列の論理・ほかの体系・LET_K⁺・環・2×3・輪・平衡 6 進）と、受け取るもの・返すもの（値→値、値×値→値、値→数、値×値→数、数→値）で並べる。顔ぶれが `js/sext.js` の書き出しと一致し、範囲と入出力の型が全入力の実行結果と合うことを確かめる | `README.md`「演算の一覧」、`docs/OPERATIONS.md`「一覧」 |

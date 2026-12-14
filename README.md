@@ -15,8 +15,6 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 | 4 | 真の証拠だけ `TRUE0` | 青 `BLUE` |
 | 5 | 信頼できる真 `TRUE` | マゼンタ `MAGENTA` |
 
-![値と名前の早見表。6 つの値それぞれの、JavaScript と C# の定数（先行する六値論理の名前・光の六色の名前）、式評価で書ける語。下に、同じ演算の 3 つの書き方と、式評価の記号と日本語名](docs/design/images/names.png)
-
 - 値は整数 `0`〜`5` です。どの名前も同じ値の定数で、混ぜて書けます。6 つの値が何を表すかは決めていません（LET_K⁺ や光の六色の名前は、解釈の一例です）。
 - 値が偶数個なので、否定 `not` で動かない値はありません。真ん中は 2 と 3 の間にあります。
 
@@ -51,8 +49,6 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 2×3 | 2 つの値と 3 つの値の組 | `mod2`・`mod3`・`fromResidues`・`high`・`low`・`fromDigits` |
 | 輪 | 1 を足す向きの輪の上の歩数 | `relation`・`opposite`・`advantage` |
 
-![光の六色の輪。6 つの値を輪に並べ、1 歩先と 2 歩先に有利、3 歩先の補色とは互角であることを矢印で示す。右に相性の表](docs/design/images/ring.png)
-
 `and`・`or` は一列の小さい方・大きい方で、`min`・`max` の別名です。輪の演算の名前は光の六色から借りたもので、色は値の読み方の一例です。
 
 すべての表と出典は [docs/OPERATIONS.md](docs/OPERATIONS.md) にあります。
@@ -63,6 +59,8 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 
 <details>
 <summary><b>値の名前と予約語</b>　言語ごとの定数、式評価で書ける語、範囲外の値</summary>
+
+![値と名前の早見表。6 つの値それぞれの、JavaScript と C# の定数（先行する六値論理の名前・光の六色の名前）、式評価で書ける語。下に、同じ演算の 3 つの書き方と、式評価の記号と日本語名](docs/design/images/names.png)
 
 #### 値の名前
 
@@ -87,11 +85,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | C# | `Sext` の拡張メソッド。名前は JavaScript の関数名の先頭を大文字にしたもの | `SextTruth.Neither.AndLet(SextTruth.Both)` |
 | 式評価 | 関数、記号、日本語名 | `andLet(neither, both)`、`青 + マゼンタ`、`論理積(4, 1)` |
 
-式評価だけで使える記号と日本語名は、次のとおりです。値の決まっていない変数は、3 つまで総当たりにして表で出します。
-
-| 記号（結び付きの強い順） | `a * b` | `a + b`・`a - b` |
-| --- | --- | --- |
-| 演算 | `multiply` | `add`・`subtract` |
+式評価では記号も使えます。`*`（`multiply`）は `+`（`add`）・`-`（`subtract`）より先に結び付きます。値の決まっていない変数は、3 つまで総当たりにして表で出します。日本語名は次のとおりです。
 
 | 日本語名 | 演算 |
 | --- | --- |
@@ -237,13 +231,13 @@ toRight(0);    // -2
 <details>
 <summary><b>6 つの値だからこそ</b>　5 つや 7 つの値には無い形</summary>
 
-![6 つの値だからこそ成り立つこと。否定で動かない値が無い、2 歩ずつ・3 歩ずつの巡り方、2・3・4 では割れない、引き分け無しでは勝ち数をそろえられない](docs/design/images/only_six.png)
+![6 つの値だからこそ成り立つこと。否定で動かない値が無い、2 歩ずつ・3 歩ずつの巡り方、2・3・4 では割れない、互角が無いと勝ち数をそろえられない](docs/design/images/only_six.png)
 
 - **否定で動かない値が無い。** 値が偶数個だからです。
 - **割り算ができない値がある。** 6 = 2 × 3 なので、2・3・4 は 0 でないのに逆数を持ちません。
 - **2 つの値と 3 つの値の組に分かれる。** 余りの組でも桁の組でも、6 つの値は 2 × 3 の組に過不足なく対応します。
 - **2 歩ずつ巡ると 3 つ、3 歩ずつだと 2 つしか通らない。** 三すくみが 2 組と、正反対の組が 3 組できます。
-- **全員が同じ数だけ勝つ、引き分けの無い総当たりは作れない。** 15 組を 6 つに等しく配ると 2.5 勝になるからです。正反対の 3 組を互角にすると、どの値も 2 勝 2 敗 1 分になります。
+- **全員が同じ数だけ勝つ、互角の無い総当たりは作れない。** 15 組を 6 つに等しく配ると 2.5 勝になるからです。正反対の 3 組を互角にすると、どの値も有利 2・不利 2・互角 1 になります。
 
 詳しくは [docs/OPERATIONS.md](docs/OPERATIONS.md#6-つの値だからこそ) にあります。
 
@@ -253,6 +247,8 @@ toRight(0);    // -2
 <summary><b>輪の演算（光の六色の名前による読み方）</b>　歩数・補色・相性</summary>
 
 値を 1 を足す向きに輪に並べます。名前は光の六色（赤・黄・緑・シアン・青・マゼンタ）から借りています。色は読み方の一例で、有利・不利は設計上の約束です。
+
+![光の六色の輪。6 つの値を輪に並べ、1 歩先と 2 歩先に有利、3 歩先の補色とは互角であることを矢印で示す。右に相性の表](docs/design/images/ring.png)
 
 ![解釈の一例。光の六色の R・G・B の点灯と、1 歩先・2 歩先・3 歩先の相手。1 歩先は点灯が 1 つ変わり、2 歩先は点灯の数が同じ、3 歩先はすべて反転する](docs/design/images/lights.png)
 
@@ -287,9 +283,6 @@ advantage(not(RED), not(GREEN)); // -1: 否定は有利と不利を入れ替え�
 ```js
 add(5, 1);        // 0: 赤口の翌日は先勝
 add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中）
-(1 + 1 - 2) % 6;  // 0: 旧暦 1 月 1 日は先勝
-(1 + 30 - 2) % 6; // 5: 旧暦 1 月 30 日は赤口
-(2 + 1 - 2) % 6;  // 1: 旧暦 2 月 1 日は友引
 ```
 
 旧暦の月 m と日 j からは `(m + j − 2)` を 6 で割った余りです。月が変わると、朔日はその月の配当から数え直します。旧暦の月日を求めることは、このパッケージの外の仕事です。
@@ -301,37 +294,6 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 - 名前の候補: 六界・六大、六府、六気、立体の六方、平面の六方向。
 
 どれも関数にはしていません。表と由来は [docs/OPERATIONS.md](docs/OPERATIONS.md#値の読み方解釈の一例) にあります。
-
-</details>
-
-<details>
-<summary><b>応用例（6 進の桁として使う）</b>　割り算・集合・並列比較・Gray・Morton・索引・先読み加算</summary>
-
-![6 進の桁の応用 6 系統。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](docs/design/images/applied.png)
-
-0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript と C# のデモと全数テストで置いています。
-
-| 系統 | 例 | 全数で照合した件数 |
-| --- | --- | --- |
-| 整数乗除算 | 2 桁の n に 44（6 進 `112`）を掛けて上位 2 桁を読むと n ÷ 5 の商 | 36 入力 |
-| 集合 | 1 桁を 1 種類の個数（0〜5）とする多重集合の共通・差・補 | 36 対 |
-| ワード内並列 | 1 桁を 3 ビット＋ガード 1 ビットに詰め、一度の引き算で桁ごとに比べる | 46656 対 |
-| Gray・Morton | 反射 Gray 符号（次の語へは 1 桁だけ ±1）と、x・y の桁を交互に並べる Morton 順 | 216 語・1296 組 |
-| データ構造 | 記号ごとの出現位置による rank / select と、最大 6 分岐のトライ | 217 列 |
-| 先読み加算 | 桁の和が 6 以上で生成、ちょうど 5 で伝播として、桁上がりを倍々にまとめる | 93312 件 |
-
-```sh
-node cheatsheat/examples/demo.mjs
-node --test cheatsheat/tests/radix.test.mjs
-```
-
-| 違い | 本体（`js/sext.js`） | 応用例（`cheatsheat/`） |
-| --- | --- | --- |
-| 値 | 1 つの値 0〜5（Number） | 桁の列（BigInt） |
-| 掛け算 | `multiply(2, 3)` は 0（6 で割った余り） | 桁上がりを残した整数の積 |
-| 割り算 | `divide` は 1 と 5 でだけ割れる（`divide(1, 5)` は 5） | 整数の商と余り（1 ÷ 5 の商は 0） |
-
-どれも二値 CPU 上の JavaScript・C# のデモです。6 値の信号を使う回路の動作と処理速度は確かめていません。式の出典、6 進の先行例、確かめていない事項は [cheatsheat/README.md](cheatsheat/README.md) に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
 
 </details>
 
@@ -384,18 +346,11 @@ node --test cheatsheat/tests/radix.test.mjs
 npm install git+https://github.com/radiann-kswg/sext-logic.git#v0.1.0
 ```
 
-```js
-import { NEITHER, BOTH, RED, CYAN, not, and, andLet, add, advantage } from '@radiann-kswg/sext-logic';
-not(2);                // 3
-and(4, 1);             // 1
-andLet(NEITHER, BOTH); // 1 (FALSE0)
-add(4, 5);             // 3
-advantage(RED, CYAN);  // 0
-```
+使い方の例は上の「まず試す」にあります。
 
 #### Unity C#
 
-Package Manager の **Install package from git URL** に次を入力します（[Unity公式手順](https://docs.unity3d.com/jp/current/Manual/upm-git.html)）。
+Package Manager の **Install package from git URL** に次を入力します（[Unity 公式手順](https://docs.unity3d.com/jp/current/Manual/upm-git.html)）。
 
 ```text
 https://github.com/radiann-kswg/sext-logic.git?path=/unity#v0.1.0
@@ -442,6 +397,37 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 </details>
 
 <details>
+<summary><b>応用例（6 進の桁）</b>　定数での割り算、多重集合、Gray・Morton、先読み加算</summary>
+
+![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](docs/design/images/applied.png)
+
+0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript と C# のデモと全数テストで置いています。
+
+| 系統 | 例 | 全数で照合した件数 |
+| --- | --- | --- |
+| 整数乗除算 | 2 桁の n に 44（6 進 `112`）を掛けて上位 2 桁を読むと n ÷ 5 の商 | 36 入力 |
+| 集合 | 1 桁を 1 種類の個数（0〜5）とする多重集合の共通・差・補 | 36 対 |
+| ワード内並列 | 1 桁を 3 ビット＋ガード 1 ビットに詰め、一度の引き算で桁ごとに比べる | 46656 対 |
+| Gray・Morton | 反射 Gray 符号（次の語へは 1 桁だけ ±1）と、x・y の桁を交互に並べる Morton 順 | 216 語・1296 組 |
+| データ構造 | 記号ごとの出現位置による rank / select と、最大 6 分岐のトライ | 217 列 |
+| 先読み加算 | 桁の和が 6 以上で生成、ちょうど 5 で伝播として、桁上がりを倍々にまとめる | 93312 件 |
+
+```sh
+node cheatsheat/examples/demo.mjs
+node --test cheatsheat/tests/radix.test.mjs
+```
+
+| 違い | 本体（`js/sext.js`） | 応用例（`cheatsheat/`） |
+| --- | --- | --- |
+| 値 | 1 つの値 0〜5（Number） | 桁の列（BigInt） |
+| 掛け算 | `multiply(2, 3)` は 0（6 で割った余り） | 桁上がりを残した整数の積 |
+| 割り算 | `divide` は 1 と 5 でだけ割れる（`divide(1, 5)` は 5） | 整数の商と余り（1 ÷ 5 の商は 0） |
+
+どれも二値 CPU 上の JavaScript・C# のデモです。6 値の信号を使う回路の動作と処理速度は確かめていません。式の出典、6 進の先行例、確かめていない事項は [cheatsheat/README.md](cheatsheat/README.md) に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
+
+</details>
+
+<details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
 ![確かめ方と作り直すもの。npm test・tests/Test-SextLogic.ps1・dotnet run がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト](docs/design/images/checks.png)
@@ -449,7 +435,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SextLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。
 - 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。C# 版は `powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1`（`tests/Test-SextLogic.ps1` からも呼ばれます）か `dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj` で確かめます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
-- 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sext.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
+- 図: `node docs/design/work/build.mjs sext` で書き出したものです（同じ図を Claude Design のキャンバスにも置いています）。表のマスは `js/sext.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 - PDF: `node docs/design/work/pdf.mjs` で、この README・応用例・仕様書など人が読む文書 6 本を `docs/design/work/out/pdf/` に PDF で書き出します（pandoc と Google Chrome が要ります。PDF は Git に入れません）。
 
 </details>
