@@ -11,9 +11,16 @@ node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs
 ```
 
+C# 版の [SextRadix.cs](csharp/SextRadix.cs) は、同じ関数を名前だけ PascalCase にして持つ（`High`・`Compare`・`Prefix` など）。C# 5 の範囲で書いてあるので、Unity・.NET Standard 2.0・Windows PowerShell 5.1 でそのまま通る。パッケージには入らないデモで、[テスト](tests/SextRadixTests.cs)は JavaScript と同じ全数照合を行う。
+
+```powershell
+powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1
+dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj
+```
+
 ![6 進の桁の応用 6 系統。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](../docs/design/images/applied.png)
 
-[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。テストは `npm test` にも入っている。すべて二値 CPU 上で行う本調査のデモで、物理的な6値信号の実験や速度測定は含まない。
+[デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数（Number）。範囲外の値、BigInt 以外の桁、穴のある配列は `RangeError` になる。テストは `npm test` にも入っている。C# 版では null の桁列が `ArgumentNullException`、範囲外の値が `ArgumentOutOfRangeException`、長さの不一致が `ArgumentException` になる（BigInteger 以外の桁や穴のある配列は型で受け付けない）。すべて二値 CPU 上で行う本調査のデモで、物理的な6値信号の実験や速度測定は含まない。
 
 ## 1. 5（6進）で割る商を、積の左 2 桁から読む
 

@@ -59,3 +59,6 @@ namespace RadianN.Logic
 $lines = [System.IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'vectors.txt'))
 $count = [RadianN.Logic.SextLogicTests]::Run($lines)
 Write-Output "Passed all $count sext cases."
+# The C# cheatsheat (cheatsheat/csharp) runs in its own process: Add-Type cannot load SextLogic twice in one session.
+& (Get-Process -Id $PID).Path -NoProfile -File (Join-Path $PSScriptRoot '../cheatsheat/tests/Test-SextRadix.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'The C# cheatsheat tests failed.' }

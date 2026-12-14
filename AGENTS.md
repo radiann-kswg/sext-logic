@@ -47,6 +47,7 @@ powershell -NoProfile -File tests/Test-SextLogic.ps1
 - `tests/vectors.txt` は、JavaScript の実装の結果を 1 行 1 件で書き出したもの。`.ps1` はこれを C# の実装で 1 件ずつ確かめる。JavaScript の実装を変えたら `node tests/vectors.mjs` で書き出し直す。
 - サブモジュールを取っていないと、兄弟との照合は「省いた」と結果に出る。取るときは `git submodule update --init`。
 - `cheatsheat/` は、0〜5 を位取りの桁として使う応用例のデモ（本体の演算ではない）。全数テストは `npm test` に入っている（単独では `node --test cheatsheat/tests/radix.test.mjs`）。桁列は `checkWord`、整数は `checkInput` で検査し、範囲外・BigInt 以外・疎配列は `RangeError` にする。`radix.mjs` は兄弟パッケージの `cheatsheat/` と定数以外を同じ形にしてあるので、直すときは兄弟にも同じ直しを提案する。比較表の正本は bit-logic-cheatsheat の `docs/radix.md`。
+- 応用例の C# 版は `cheatsheat/csharp/SextRadix.cs`（namespace `RadianN.Cheatsheat`、`radix.mjs` と関数が 1 対 1、C# 5 の範囲）。パッケージ・`Samples~` には入れず、公開 API と版も変えない。全数テストは `cheatsheat/tests/SextRadixTests.cs` で、`tests/Test-SextLogic.ps1` の最後から別プロセスで `cheatsheat/tests/Test-SextRadix.ps1` を呼ぶ（Add-Type は同じセッションで `SextLogic` を 2 度読めないため）。.NET では `dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj`（net8.0、`LangVersion` 5）。`radix.mjs` を直したら C# 版も同じに直す。
 - `.ps1` は UTF-8（BOM 付き）で保存する。Windows PowerShell 5.1 は BOM の無い UTF-8 を別の文字コードとして読む。
 
 ## README の構成

@@ -307,7 +307,7 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 
 ![6 進の桁の応用 6 系統。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](docs/design/images/applied.png)
 
-0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript のデモと全数テストで置いています。
+0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript と C# のデモと全数テストで置いています。
 
 | 系統 | 例 | 全数で照合した件数 |
 | --- | --- | --- |
@@ -329,7 +329,7 @@ node --test cheatsheat/tests/radix.test.mjs
 | 掛け算 | `multiply(2, 3)` は 0（6 で割った余り） | 桁上がりを残した整数の積 |
 | 割り算 | `divide` は 1 と 5 でだけ割れる（`divide(1, 5)` は 5） | 整数の商と余り（1 ÷ 5 の商は 0） |
 
-どれも二値 CPU 上の JavaScript のデモです。6 値の信号を使う回路の動作と処理速度は確かめていません。式の出典、6 進の先行例、確かめていない事項は [cheatsheat/README.md](cheatsheat/README.md) に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
+どれも二値 CPU 上の JavaScript・C# のデモです。6 値の信号を使う回路の動作と処理速度は確かめていません。式の出典、6 進の先行例、確かめていない事項は [cheatsheat/README.md](cheatsheat/README.md) に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
 
 </details>
 
@@ -439,7 +439,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SextLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。
-- 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。
+- 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。C# 版は `powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1`（`tests/Test-SextLogic.ps1` からも呼ばれます）か `dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj` で確かめます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sext.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
 
