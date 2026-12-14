@@ -442,4 +442,4 @@ node --test cheatsheat/tests/radix.test.mjs
 
 ## ライセンス
 
-[MIT License](LICENSE)
+[MIT License](LICENSE)。`SOUL.md`（開発時の会話のペルソナ）だけは MIT License の対象外で、条件は [ROLEPLAY-LICENSE.md](ROLEPLAY-LICENSE.md) にあります。
