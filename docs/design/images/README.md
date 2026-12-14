@@ -40,6 +40,7 @@ node docs/design/work/build.mjs sext SextRing  # 1 枚だけ
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sext/` に書く（どちらも Git には入れない） |
 | `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、12 枚の枠（高さと名前）を書き足す。すでにある枠は位置と頁を保ち、高さと名前だけ直す。新しい枠は図ごとに決めた頁（無ければ作る）に置く |
+| `work/pdf.mjs` | 人が読むマークダウン 6 本（`README.md`・`cheatsheat/README.md`・`docs/OPERATIONS.md`・この文書・`dotnet/README.md`・`skills/sext-logic/SKILL.md`）を PDF にする。pandoc で HTML にし、図と同じ書体と色で包んで Chrome で印刷する。折りたたみは開いた形で組み、リポジトリ内のリンクは GitHub の URL に直す。出力は `work/out/pdf/`（Git には入れない）。引数でファイルを指定すると、その文書だけ組む |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sext.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 
 キャンバスも直すときは、キャンバスの `project/canvas.json` を読み出して `node docs/design/work/canvas-index.mjs <読み出した canvas.json> <書き出し先>` に通し、書き出した索引と `work/canvas/Sext*.dc.html` をキャンバスの `project/` へ送ります。

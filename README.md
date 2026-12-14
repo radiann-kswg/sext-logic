@@ -442,6 +442,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 - 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。C# 版は `powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1`（`tests/Test-SextLogic.ps1` からも呼ばれます）か `dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj` で確かめます。
 - 仕様書: `node docs/design/work/operations.mjs` で [docs/OPERATIONS.md](docs/OPERATIONS.md) を作り直します。
 - 図: Claude Design で作図し、PNG に書き出したものです。表のマスは `js/sext.js` の実行結果です。図の一覧と、色と線の約束は [docs/design/images/README.md](docs/design/images/README.md) にあります。
+- PDF: `node docs/design/work/pdf.mjs` で、この README・応用例・仕様書など人が読む文書 6 本を `docs/design/work/out/pdf/` に PDF で書き出します（pandoc と Google Chrome が要ります。PDF は Git に入れません）。
 
 </details>
 
