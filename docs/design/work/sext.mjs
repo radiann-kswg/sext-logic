@@ -507,7 +507,7 @@ function appliedFig() {
   const morton = big('Morton 順', '桁を x・y 交互に並べる',
     grid('30px repeat(6, 34px)', cell(text('y', 16, SUB), PANEL, 32) + V.map(x => cell(mono(x, 16, SUB), PANEL, 32)).join('')
       + V.map(y => cell(mono(y, 16, SUB), PANEL, 32) + V.map(x => cellM(x, y)).join('')).join(''), 8)
-    + note(`マスは番号 x + 6y（6 進 2 桁で上が y、下が x）。番号 05 の次は 10 で、格子の上では隣ではない。`));
+    + note(`マスは番号 x + 6y（6 進 2 桁で上が y、下が x）。番号 05 の次は 10 で、格子の上では隣ではない。` + (() => { const rs = R.mortonRanges(5n, 5n, 6n, 6n).map(([p, q]) => [Number(p), Number(q)]); const all = rs.at(-1)[1] - rs[0][0] + 1; if (rs.length !== 4 || rs.some(([p, q]) => p !== q) || all !== 218) throw new Error('範囲検索の数が変わった'); return `範囲検索では、x・y が 5〜6 の 4 点の番号 ${rs.map(r => r[0]).join('・')} の間に、範囲外の ${all - 4} 個が入る（mortonRanges は 4 区間を返す）。`; })()));
 
   // 6. 記号列とトライ
   const word = [5n, 0n, 1n], ix = R.index(word);

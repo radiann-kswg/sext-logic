@@ -20,14 +20,14 @@ README の冒頭（「まず試す」まで）には図を置かず、図 12 を
 | 8 | `only_six.png` | SextOnlySix | 6 つの値だからこそ。否定で動かない値が無い、2 歩ずつ・3 歩ずつの巡り方、2・3・4 では割れない、引き分け無しでは勝ち数をそろえられない | `README.md`「6 つの値だからこそ」、`docs/OPERATIONS.md`「6 つの値だからこそ」 |
 | 9 | `lights.png` | SextLights | 解釈の一例。光の六色の R・G・B の点灯と、1 歩先・2 歩先・3 歩先の相手 | `README.md`「輪の演算（光の六色の名前による読み方）」、`docs/OPERATIONS.md`「輪の演算」 |
 | 10 | `readings.png` | SextReadings | 解釈の一例。六曜の月と日の表、ほかのすくみの案（3＋3・1＋5）の表、名前の候補 | `README.md`「値の読み方（解釈の一例）」、`docs/OPERATIONS.md`「値の読み方（解釈の一例）」 |
-| 11 | `applied.png` | SextApplied | 6 進の桁の応用。÷5 を ×112（十進 44）と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算。値はすべて `cheatsheat/examples/radix.mjs` の実行結果 | `README.md`「応用例（6 進の桁）」、`cheatsheat/README.md` |
+| 11 | `applied.png` | SextApplied | 6 進の桁の応用。÷5 を ×112（十進 44）と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順（範囲検索の要点つき）、記号列とトライ、先読み加算。値はすべて `cheatsheat/examples/radix.mjs` の実行結果 | `README.md`「応用例（6 進の桁）」、`cheatsheat/README.md` |
 | 12 | `divide.png` | SextDivide | 商と余りの条件。本文の例（N=35、y=5、x=44）と反例（N=30、y=16、x=14）の Te・Ne を B=216 と並べ、商と直接余りが全件一致するかを示す。値は `cheatsheat/examples/radix.mjs` と全数計算で確かめる | `cheatsheat/README.md`「商の条件と余りの条件の違い」（Lemire ほか arXiv:2012.12369v3 定理1・2） |
 | 13 | `guards.png` | SextGuards | 受け付ける値と、値の無い計算。`not` に −1・0〜5・6・2.5・`'3'`・`true`・`-0` を渡した結果、x に 0〜5 を掛けて現れる値と逆数の有無、範囲外の値と値の無い計算を言語ごとにどう知らせるかの表。C# の例外の名前は `unity/Runtime/SextLogic.cs` に、終了コード 2 は式評価スクリプトに書かれていることを確かめる | `README.md`「範囲外の値と、値の無い計算」 |
 | 14 | `map.png` | SextMap | 演算の地図。41 の関数を、見方（一列の論理・ほかの体系・LET_K⁺・環・2×3・輪・平衡 6 進）と、受け取るもの・返すもの（値→値、値×値→値、値→数、値×値→数、数→値）で並べる。顔ぶれが `js/sext.js` の書き出しと一致し、範囲と入出力の型が全入力の実行結果と合うことを確かめる | `README.md`「演算の一覧」、`docs/OPERATIONS.md`「一覧」 |
 | 15 | `packages.png` | SextPackages | 使い方の全体。`js/sext.js` から npm と Claude Code プラグインへ、`unity/Runtime/SextLogic.cs` から Unity と .NET へ。`tests/vectors.txt` で 2 つのソースをそろえ、`cheatsheat/` はパッケージに入らない。名前と版は 4 つの設定ファイルから読む | `README.md`「使い方」 |
 | 16 | `checks.png` | SextChecks | 確かめ方と作り直すもの。`npm test`・`tests/Test-SextLogic.ps1`・`dotnet run` がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト | `README.md`「テストと図」 |
 
-書き出し: 全 16 枚とも 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。
+書き出し: 全 16 枚とも 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。
 
 ## 図の直し方
 
