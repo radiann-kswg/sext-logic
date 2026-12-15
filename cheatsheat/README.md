@@ -79,6 +79,16 @@ dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj
 
 [2〜7 進の比較表と調査資料](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) に他基数での検査と採用例をまとめた。
 
+<a id="morton-range"></a>
+
+### Morton 順で地図の 4 マスを探す
+
+各軸で `05₆` から `10₆` へ繰り上がる 2×2 マスは、4 つの別々の 6×6 区画に入る。上位から `y₁ x₁ y₀ x₀` と並べると、キーは `0055₆`、`0150₆`、`1005₆`、`1100₆`（十進で 35、66、221、252）。**35〜252 の両端を含めた 218 個のうち、214 個は範囲外**になる。
+
+`mortonRanges(5n, 5n, 6n, 6n)`（C# は `SextRadix.MortonRanges(5, 5, 6, 6)`）は上の 4 点を 1 点ずつの区間で返す。引数は `(x0, y0, x1, y1)`、各軸 2 桁（十進 0〜35）の整数で両端を含む。下限が上限を超える入力は拒否する。交わる区画だけを番号順にたどり、丸ごと入る区画をまとめ、連続するキーを `[先頭, 末尾]` の配列にして返す。36×36 の格子で 2×2 の全 1225 か所と、端点を 0、5、6、35 から選ぶ 100 長方形を全点の復号と照合した。
+
+[Tropf・Herzog の図9](https://www.vision-tools.com/h-tropf/multidimensionalrangequery.pdf#page=4)（2026-12-15 確認）は二進の探索木で候補を絞る例。ここでの 6 進の区間分割は独自の応用。
+
 ## 出典と適用範囲
 
 2026-12-14 確認。以下は原理の出典。上の定数・桁幅・検査件数はこのデモの設定である。

@@ -412,6 +412,8 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 | データ構造 | 記号ごとの出現位置による rank / select と、最大 6 分岐のトライ | 217 列 |
 | 先読み加算 | 桁の和が 6 以上で生成、ちょうど 5 で伝播として、桁上がりを倍々にまとめる | 93312 件 |
 
+[Morton 順で地図の 4 マスを探す例](cheatsheat/README.md#morton-range)では、6 進の区画の角をまたぐと、両隅の番号を含む 218 個のうち 214 個が範囲外になります。
+
 ```sh
 node cheatsheat/examples/demo.mjs
 node --test cheatsheat/tests/radix.test.mjs
