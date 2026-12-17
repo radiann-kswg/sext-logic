@@ -340,7 +340,7 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 <details>
 <summary><b>使い方</b>　JavaScript／Python／Unity C#／.NET／Claude Code プラグイン</summary>
 
-![使い方の全体。js/sext.js から npm と Claude Code プラグインへ、unity/Runtime/SextLogic.cs から Unity と .NET へ。tests/vectors.txt で 2 つのソースの結果をそろえ、cheatsheat/ はパッケージに入らない](docs/design/images/packages.png)
+![使い方の全体。js/sext.js から npm と Claude Code プラグインへ、python/sext_logic.py から pip install .（multiply(2, 3) は 0）へ、unity/Runtime/SextLogic.cs から Unity と .NET へ。tests/vectors.txt の 2,144 件で 3 つのソースの結果をそろえ、cheatsheat/ はパッケージに入らない](docs/design/images/packages.png)
 
 #### Python
 
@@ -457,7 +457,7 @@ node --test cheatsheat/tests/radix.test.mjs
 <details>
 <summary><b>テストと図</b>　確かめ方、図の作り方</summary>
 
-![確かめ方と作り直すもの。npm test・tests/Test-SextLogic.ps1・dotnet run がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト](docs/design/images/checks.png)
+![確かめ方と作り直すもの。npm test・python -m unittest・tests/Test-SextLogic.ps1・dotnet run がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト](docs/design/images/checks.png)
 
 - テスト: `npm test`（式評価スクリプト、兄弟パッケージとの照合、この README の例の確認を含む）と、Windows で `powershell -NoProfile -File tests/Test-SextLogic.ps1` を実行します。兄弟パッケージとの照合は、サブモジュール（`git submodule update --init`）が無ければ省きます。
 - 応用例: `node --test cheatsheat/tests/radix.test.mjs` で [cheatsheat/](cheatsheat/README.md) の全数テストだけを実行します（`npm test` にも含まれます）。C# 版は `powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1`（`tests/Test-SextLogic.ps1` からも呼ばれます）か `dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj` で確かめます。

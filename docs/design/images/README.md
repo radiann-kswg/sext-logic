@@ -24,10 +24,10 @@ README の冒頭（「まず試す」まで）には図を置かず、図 12 を
 | 12 | `divide.png` | SextDivide | 商と余りの条件。本文の例（N=35、y=5、x=44）と反例（N=30、y=16、x=14）の Te・Ne を B=216 と並べ、商と直接余りが全件一致するかを示す。値は `cheatsheat/examples/radix.mjs` と全数計算で確かめる | `cheatsheat/README.md`「商の条件と余りの条件の違い」（Lemire ほか arXiv:2012.12369v3 定理1・2） |
 | 13 | `guards.png` | SextGuards | 受け付ける値と、値の無い計算。`not` に −1・0〜5・6・2.5・`'3'`・`true`・`-0` を渡した結果、x に 0〜5 を掛けて現れる値と逆数の有無、範囲外の値と値の無い計算を言語ごとにどう知らせるかの表。C# の例外の名前は `unity/Runtime/SextLogic.cs` に、終了コード 2 は式評価スクリプトに書かれていることを確かめる | `README.md`「範囲外の値と、値の無い計算」 |
 | 14 | `map.png` | SextMap | 演算の地図。41 の関数を、見方（一列の論理・ほかの体系・LET_K⁺・環・2×3・輪・平衡 6 進）と、受け取るもの・返すもの（値→値、値×値→値、値→数、値×値→数、数→値）で並べる。顔ぶれが `js/sext.js` の書き出しと一致し、範囲と入出力の型が全入力の実行結果と合うことを確かめる | `README.md`「演算の一覧」、`docs/OPERATIONS.md`「一覧」 |
-| 15 | `packages.png` | SextPackages | 使い方の全体。`js/sext.js` から npm と Claude Code プラグインへ、`unity/Runtime/SextLogic.cs` から Unity と .NET へ。`tests/vectors.txt` で 2 つのソースをそろえ、`cheatsheat/` はパッケージに入らない。名前と版は 4 つの設定ファイルから読む | `README.md`「使い方」 |
-| 16 | `checks.png` | SextChecks | 確かめ方と作り直すもの。`npm test`・`tests/Test-SextLogic.ps1`・`dotnet run` がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト | `README.md`「テストと図」 |
+| 15 | `packages.png` | SextPackages | 使い方の全体。`js/sext.js` から npm と Claude Code プラグインへ、`python/sext_logic.py` から `pip install .` へ、`unity/Runtime/SextLogic.cs` から Unity と .NET へ。`tests/vectors.txt` で 3 つのソースをそろえ、`cheatsheat/` はパッケージに入らない。名前と版は 5 つの設定ファイルから読み、`multiply(2, 3)` は Python 版を実行して得る | `README.md`「使い方」 |
+| 16 | `checks.png` | SextChecks | 確かめ方と作り直すもの。`npm test`・`python -m unittest`・`tests/Test-SextLogic.ps1`・`dotnet run` がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト | `README.md`「テストと図」 |
 
-書き出し: 全 16 枚とも 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。
+書き出し: 全 16 枚とも 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 15・16 は 2026-12-17 に、Python 版（`python/sext_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、`python -m unittest` を実行して件数を数える）。
 
 ## 図の直し方
 

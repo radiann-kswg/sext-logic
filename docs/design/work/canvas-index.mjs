@@ -20,7 +20,7 @@ const titles = {
   SextApplied: '6 進の桁の応用',
   SextDivide: '商と余りの条件',
   SextGuards: '受け付ける値と、値の無い計算', SextMap: '演算の地図',
-  SextPackages: '2 つのソースと 4 つの入れ方', SextChecks: '確かめ方と、作り直すもの',
+  SextPackages: '3 つのソースと 5 つの入れ方', SextChecks: '確かめ方と、作り直すもの',
 };
 // 新しい枠を置く頁（既定は sext）。頁が無ければ作る
 const pageOf = {

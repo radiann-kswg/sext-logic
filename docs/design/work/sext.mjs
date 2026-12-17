@@ -2,6 +2,8 @@
 // 図に書く値・表・文は、実装（js/sext.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as S from '../../../js/sext.js';
 import { parse, evaluate } from '../../../skills/sext-logic/scripts/sext-eval.mjs';
 import * as R from '../../../cheatsheat/examples/radix.mjs';
@@ -733,41 +735,61 @@ function mapFig() {
 }
 
 // 2 つのソースから、4 つの入れ方へ
+// Python 版を動かす。値は JavaScript と同じになるはず
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const python = code => { const r = spawnSync('python', ['-c', `import sys; sys.path.insert(0, "python"); import sext_logic as L\n${code}`], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) throw new Error(`python: ${r.stderr}`); return r.stdout.trim(); };
+const pyCount = f => { const r = spawnSync('python', ['-m', 'unittest', 'discover', '-s', 'tests', '-p', f], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) throw new Error(`python ${f}: ${r.stderr}`); assert.ok(!/skipped/.test(r.stderr), `${f}: 省略あり`); return +r.stderr.match(/^Ran (\d+) tests?/m)[1]; };
+
 function packagesFig() {
   const pkg = JSON.parse(repo('package.json')), upm = JSON.parse(repo('unity/package.json')), plugin = JSON.parse(repo('.claude-plugin/plugin.json'));
-  const csproj = repo('dotnet/RadianN.SextLogic.csproj'), evalSrc = repo('skills/sext-logic/scripts/sext-eval.mjs');
+  const csproj = repo('dotnet/RadianN.SextLogic.csproj'), evalSrc = repo('skills/sext-logic/scripts/sext-eval.mjs'), pyproject = repo('pyproject.toml');
   const id = /<PackageId>(.+?)<\/PackageId>/.exec(csproj)[1], tfm = /<TargetFramework>(.+?)<\/TargetFramework>/.exec(csproj)[1];
+  const pyName = /^name = "(.+?)"/m.exec(pyproject)[1], pyVer = /^version = "(.+?)"/m.exec(pyproject)[1], pyReq = /^requires-python = ">=(.+?)"/m.exec(pyproject)[1];
   assert.deepEqual(pkg.files, ['js/sext.js']);
   assert.ok(csproj.includes('../unity/Runtime/SextLogic.cs'));
   assert.ok(evalSrc.includes("from '../../../js/sext.js'"));
-  assert.ok(!pkg.files.some(f => f.startsWith('cheatsheat')) && !csproj.includes('cheatsheat'));
+  assert.ok(pyproject.includes('py-modules = ["sext_logic"]') && pyproject.includes('package-dir = {"" = "python"}'));
+  assert.ok(!pkg.files.some(f => f.startsWith('cheatsheat')) && !csproj.includes('cheatsheat') && !pyproject.includes('cheatsheat'));
   const ver = pkg.version;
-  assert.ok([upm.version, plugin.version].every(v => v === ver) && csproj.includes(`<Version>${ver}</Version>`));
-  const W = 1000, H = 510;
+  assert.ok([upm.version, plugin.version, pyVer].every(v => v === ver) && csproj.includes(`<Version>${ver}</Version>`));
+  assert.ok(repo('README.md').includes('python -m pip install .'));
+  const mul = +python('print(L.multiply(2, 3))');
+  assert.equal(mul, S.multiply(2, 3));
+  assert.equal(mul, 0);
+  const W = 1000, H = 640;
   const src = (x, y, w, title, sub) => `<rect x="${x}" y="${y}" width="${w}" height="76" rx="12" fill="${PANEL}"></rect>` + label(title, x + 20, y + 32, { anchor: 'start', fs: 16, color: INK, mono: true, weight: 600 }) + label(sub, x + 20, y + 56, { anchor: 'start', fs: 16 });
   const dst = (x, y, title, name, how) => `<rect x="${x}" y="${y}" width="460" height="90" rx="12" fill="#ffffff" stroke="${RULE}"></rect>` + label(title, x + 20, y + 29, { anchor: 'start', fs: 16, color: INK, weight: 600 }) + label(name, x + 20, y + 54, { anchor: 'start', fs: 16, color: INK, mono: true }) + label(how, x + 20, y + 78, { anchor: 'start', fs: 16 });
-  const D = [16, 116, 236, 336];
+  const D = [16, 116, 236, 356, 456];
+  const SY = [73, 243, 413], SX = 36, SW = 404; // 3 つのソース。行き先の組の真ん中にそろえる
+  const mid = i => SY[i] + 38;
+  const vectors = repo('tests/vectors.txt').split(/\r?\n/).filter(Boolean).length;
+  const bus = `<path d="M ${SX} ${mid(0)} L 16 ${mid(0)} L 16 ${mid(2)}" fill="none" stroke="${SUB}" stroke-width="2" stroke-dasharray="6 6"></path>`
+    + arrow(16, mid(1), SX, mid(1), { dash: true, color: SUB }) + arrow(16, mid(2), SX, mid(2), { dash: true, color: SUB });
   const inner =
-    src(0, 52, 420, 'js/sext.js', 'JavaScript（ES modules）。依存なし')
-    + src(0, 276, 420, 'unity/Runtime/SextLogic.cs', 'C# 5、namespace RadianN.Logic。依存なし')
+    src(SX, SY[0], SW, 'js/sext.js', 'JavaScript（ES modules）。依存なし')
+    + src(SX, SY[1], SW, 'python/sext_logic.py', `Python ${pyReq} 以上。標準ライブラリだけ`)
+    + src(SX, SY[2], SW, 'unity/Runtime/SextLogic.cs', 'C# 5、namespace RadianN.Logic。依存なし')
     + dst(540, D[0], 'npm（JavaScript）', `${pkg.name} ${ver}`, 'npm install git+https://…/sext-logic.git#v' + ver)
     + dst(540, D[1], 'Claude Code プラグイン', `/plugin install ${plugin.name}@sext-logic`, 'skills/…/sext-eval.mjs が js/sext.js を読み込む')
-    + dst(540, D[2], 'Unity（Package Manager）', `${upm.name} ${ver}`, 'git URL の ?path=/unity')
-    + dst(540, D[3], `.NET（${tfm}）`, `${id} ${ver}`, 'dotnet/ の csproj が同じ .cs をビルド')
-    + link([420, 90], [540, D[0] + 45], 0) + link([420, 90], [540, D[1] + 45], 0)
-    + link([420, 314], [540, D[2] + 45], 0) + link([420, 314], [540, D[3] + 45], 0)
-    + arrow(190, 128, 190, 276, { dash: true, color: SUB })
-    + label('tests/vectors.txt', 206, 192, { anchor: 'start', fs: 16, color: INK, mono: true, weight: 600 })
-    + label('JavaScript の結果を書き出し、', 206, 214, { anchor: 'start', fs: 16 })
-    + label('C# で 1 件ずつ同じか確かめる', 206, 236, { anchor: 'start', fs: 16 })
+    + dst(540, D[2], `Python（${pyReq} 以上）`, `${pyName} ${ver}`, `pip install .（リポジトリ直下）。multiply(2, 3) → ${mul}`)
+    + dst(540, D[3], 'Unity（Package Manager）', `${upm.name} ${ver}`, 'git URL の ?path=/unity')
+    + dst(540, D[4], `.NET（${tfm}）`, `${id} ${ver}`, 'dotnet/ の csproj が同じ .cs をビルド')
+    + link([SX + SW, mid(0)], [540, D[0] + 45], 0) + link([SX + SW, mid(0)], [540, D[1] + 45], 0)
+    + link([SX + SW, mid(1)], [540, D[2] + 45], 0)
+    + link([SX + SW, mid(2)], [540, D[3] + 45], 0) + link([SX + SW, mid(2)], [540, D[4] + 45], 0)
+    + bus
+    + label('tests/vectors.txt', SX + 20, 180, { anchor: 'start', fs: 16, color: INK, mono: true, weight: 600 })
+    + label(`JavaScript の結果 ${vectors.toLocaleString('en-US')} 件を書き出し、`, SX + 20, 202, { anchor: 'start', fs: 16 })
+    + label('Python と C# で 1 件ずつ同じか確かめる', SX + 20, 224, { anchor: 'start', fs: 16 })
     + `<rect x="0" y="${H - 66}" width="${W}" height="62" rx="12" fill="none" stroke="${SUB}" stroke-dasharray="6 6"></rect>`
     + label('cheatsheat/（パッケージには入らない）', 20, H - 38, { anchor: 'start', fs: 16, color: INK, weight: 600 })
-    + label('6 進の桁として使う応用例のデモ。examples/radix.mjs と csharp/SextRadix.cs を、リポジトリから直接動かす', 20, H - 16, { anchor: 'start', fs: 16 });
+    + label('6 進の桁として使う応用例のデモ。radix.mjs・radix.py・SextRadix.cs を、リポジトリから直接動かす', 20, H - 16, { anchor: 'start', fs: 16 });
+  assert.ok(['examples/radix.mjs', 'examples/radix.py', 'csharp/SextRadix.cs'].every(f => repo('cheatsheat/' + f).length > 0));
   return page({
-    title: '使い方：2 つのソースと、4 つの入れ方',
-    sub: 'JavaScript と C# のソースは 1 本ずつ。入れ方の違いは、どこからそのソースを読むかだけ',
-    body: svg(W, H, '2 つのソースから 4 つの入れ方へ。js/sext.js は npm と Claude Code プラグインに、unity/Runtime/SextLogic.cs は Unity と .NET に使われる。cheatsheat はパッケージに入らない', inner),
-    foot: `名前と版（${ver}）は ${mono('package.json', 16, SUB)}・${mono('unity/package.json', 16, SUB)}・${mono('dotnet/RadianN.SextLogic.csproj', 16, SUB)}・${mono('.claude-plugin/plugin.json', 16, SUB)} から読み、4 か所でそろっていることを確かめた。`,
+    title: '使い方：3 つのソースと、5 つの入れ方',
+    sub: 'JavaScript・Python・C# のソースは 1 本ずつ。入れ方の違いは、どこからそのソースを読むかだけ',
+    body: svg(W, H, '3 つのソースから 5 つの入れ方へ。js/sext.js は npm と Claude Code プラグインに、python/sext_logic.py は pip install に、unity/Runtime/SextLogic.cs は Unity と .NET に使われる。tests/vectors.txt で 3 つの結果をそろえる。cheatsheat はパッケージに入らない', inner),
+    foot: `名前と版（${ver}）は ${mono('package.json', 16, SUB)}・${mono('pyproject.toml', 16, SUB)}・${mono('unity/package.json', 16, SUB)}・${mono('RadianN.SextLogic.csproj', 16, SUB)}・${mono('plugin.json', 16, SUB)} の 5 か所から読み、そろっていることを確かめた。${mono('multiply(2, 3)', 16, SUB)} の値は Python 版を実行して得た。`,
   });
 }
 
@@ -780,16 +802,20 @@ function checksFig() {
   const ps1 = repo('tests/Test-SextLogic.ps1');
   assert.ok(ps1.includes('Test-SextRadix.ps1'));
   assert.equal(vectors, 2144);
+  assert.ok(repo('tests/test_sext.py').includes('with_name("vectors.txt")'));
+  const pyLogic = pyCount('test_sext.py'), pyRadix = pyCount('test_radix.py');
   const what = {
     'tests/sext.test.js': '法則と表', 'tests/vectors.test.js': 'vectors.txt が実装と合うか', 'tests/siblings.test.js': '兄弟パッケージとの照合',
     'tests/sext-eval.test.js': '式評価スクリプト', 'tests/readme.test.js': 'README の例とリンク', 'cheatsheat/tests/radix.test.mjs': '応用例の全数照合',
   };
   assert.deepEqual(npmFiles, Object.keys(what));
-  const lane = (title, cmd, items, w) => card(col(10, serifH(title, 16), mono(cmd, 16, INK, 600), col(8, ...items.map(([a, b]) => `<div style="display: flex; flex-direction: column; gap: 0">${mono(a, 16, INK)}${text(b, 16, SUB)}</div>`))), w);
-  const tests = row(16,
-    lane('JavaScript', 'npm test', npmFiles.map(f => [f.replace(/^.*\//, ''), what[f]]), 330),
-    lane('C#（Windows PowerShell）', 'tests/Test-SextLogic.ps1', [['vectors.txt', `${vectors} 件を C# で再生`], ['名前つきの値', 'LET・光の六色の定数'], ['Test-SextRadix.ps1', `応用例の C# 版 ${csTests} テスト（別プロセス）`]], 330),
-    lane('C#（.NET）', 'dotnet run --project …', [['SextRadix.Tests', `応用例の C# 版 ${csTests} テスト`], ['net8.0', 'C# 5 のまま .NET でも動く']], 308));
+  const lane = (title, cmd, items) => card(col(10, serifH(title, 16), mono(cmd, 16, INK, 600), col(8, ...items.map(([a, b]) => `<div style="display: flex; flex-direction: column; gap: 0">${mono(a, 16, INK)}${text(b, 16, SUB)}</div>`))));
+  const tests = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">` + [
+    lane('JavaScript', 'npm test', npmFiles.map(f => [f.replace(/^.*\//, ''), what[f]])),
+    lane('Python（3.10 以上）', 'python -m unittest discover -s tests', [['test_sext.py', `vectors.txt の ${vectors} 件を Python で再生し、整数以外と範囲外を拒否する（${pyLogic} テスト）`], ['test_radix.py', `応用例の Python 版（${pyRadix} テスト）`]]),
+    lane('C#（Windows PowerShell）', 'tests/Test-SextLogic.ps1', [['vectors.txt', `${vectors} 件を C# で再生`], ['名前つきの値', 'LET・光の六色の定数'], ['Test-SextRadix.ps1', `応用例の C# 版 ${csTests} テスト（別プロセス）`]]),
+    lane('C#（.NET）', 'dotnet run --project …', [['SextRadix.Tests', `応用例の C# 版 ${csTests} テスト`], ['net8.0', 'C# 5 のまま .NET でも動く']]),
+  ].join('') + '</div>';
   const gen = (from, to, sub) => `<div style="display: grid; grid-template-columns: 350px 40px 1fr; align-items: center; gap: 8px">${mono(from, 16, INK, 600)}${svg(36, 16, '', arrow(2, 8, 34, 8))}<div>${mono(to, 16, INK)}${text('　' + sub, 16, SUB)}</div></div>`;
   const nFig = Object.keys(figures).length;
   const gens = card(col(10, serifH('作り直すもの（実装を変えたとき）', 16),
@@ -799,9 +825,9 @@ function checksFig() {
     gen('node docs/design/work/pdf.mjs', `docs/design/work/out/pdf/（${pdfDocs} 本）`, '人が読む文書の PDF')));
   return page({
     title: '確かめ方と、作り直すもの',
-    sub: 'JavaScript の実装を正として、C# は同じ結果を返すかで確かめる。表・図・PDF は実装を動かして作る',
+    sub: 'JavaScript の実装を正として、Python と C# は同じ結果を返すかで確かめる。表・図・PDF は実装を動かして作る',
     body: tests + gens,
-    foot: `件数は ${mono('package.json', 16, SUB)}・${mono('tests/vectors.txt', 16, SUB)}・${mono('cheatsheat/tests/SextRadixTests.cs', 16, SUB)}・${mono('pdf.mjs', 16, SUB)} から数えた。CI は無いので、手元で実行する。`,
+    foot: `件数は ${mono('package.json', 16, SUB)}・${mono('tests/vectors.txt', 16, SUB)}・${mono('cheatsheat/tests/SextRadixTests.cs', 16, SUB)}・${mono('pdf.mjs', 16, SUB)} から数え、Python のテストの数は ${mono('unittest', 16, SUB)} を実行して数えた。CI は無いので、手元で実行する。`,
   });
 }
 
