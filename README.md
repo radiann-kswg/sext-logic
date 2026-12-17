@@ -399,7 +399,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 <details>
 <summary><b>応用例（6 進の桁）</b>　定数での割り算、多重集合、Gray・Morton、先読み加算</summary>
 
-![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](docs/design/images/applied.png)
+![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例と、下の 3 桁 L を 5 倍して余りを読む例（n = 6 で 120₆ × 5 = 01│040）、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](docs/design/images/applied.png)
 
 0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript と C# のデモと全数テストで置いています。
 

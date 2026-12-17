@@ -432,6 +432,17 @@ function readingsFig() {
 }
 
 // ---- 11. 6 進の桁の応用（cheatsheat/）----
+// 固定除算の二度掛け。色の役割は 6 リポジトリの除算の図で共通: 商＝紺、余りの材料 L＝淡い琥珀、余り＝濃い琥珀、使わない桁＝白
+const DV = {
+  q: { bg: '#1f4e8c', fg: '#ffffff', bd: '#1f4e8c', ink: '#1f4e8c' },
+  l: { bg: '#fbe6c8', fg: '#7a4210', bd: '#e8bf86', ink: '#8a4b14' },
+  r: { bg: '#e0973a', fg: '#2b1700', bd: '#c27a1f', ink: '#8a4b14' },
+  x: { bg: '#ffffff', fg: '#9aa0a6', bd: RULE, ink: SUB },
+};
+const dvCell = (d, role) => `<span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 30px; box-sizing: border-box; border-radius: 5px; border: 1px solid ${DV[role].bd}; background: ${DV[role].bg}; color: ${DV[role].fg}; font-family: ${MONO}; font-size: 16px; font-weight: 700">${d}</span>`;
+const dvGroup = (s, role) => `<span style="display: inline-flex; gap: 3px">${[...s].map(d => dvCell(d, role)).join('')}</span>`;
+// 二度掛けの 2 行。各行は [見出し, 左の桁, 右の桁, 左の役, 右の役, 結果]。縦線の位置を揃える
+const twoStep = rows => `<div style="display: grid; grid-template-columns: auto auto 2px auto auto; justify-content: start; align-items: center; gap: 8px 6px">${rows.map(([lab, l, r, lr, rr, res]) => `<span style="font-family: ${MONO}; font-size: 16px; color: ${SUB}; white-space: nowrap">${lab}</span><span style="justify-self: end">${dvGroup(l, lr)}</span><span style="width: 2px; height: 34px; background: ${INK}"></span>${dvGroup(r, rr)}<span style="margin-left: 8px; font-size: 16px; font-weight: 700; color: ${DV[lr].ink}; white-space: nowrap">${res}</span>`).join('')}</div>`;
 function appliedFig() {
   const n6 = v => Number(v);
   // 桁のマス。数と色は桁の値
@@ -449,21 +460,23 @@ function appliedFig() {
   assert.equal(B, 216n); assert.equal(e, 4n); assert.ok(R.N * e < B);
   assert.equal(R.x.toString(6), '112');
   const show = [4n, 5n, 35n];
+  { const h6 = R.high(6n), L6 = BigInt(parseInt(h6.low, 6)); assert.deepEqual([h6.top, h6.low, h6.q, L6], ['01', '120', 1n, 48n]); assert.equal((L6 * R.y).toString(6).padStart(5, '0'), '01040'); assert.equal(L6 * R.y / B, 1n); assert.equal(R.direct(6n), 1n); }
   const divRow = n => {
     const { top, low, q, r } = R.high(n);
     assert.equal(q, n / R.y); assert.equal(r, n % R.y);
     const ds = [...top + low].map(Number);
     const tops = grid(`repeat(2, 34px)`, ds.slice(0, 2).map(d => dcell(d, 34, true)).join(''), 8);
     const lows = `<div style="opacity: 0.45">${digits(ds.slice(2))}</div>`;
-    return line(lab(`n = ${n}`, 56), mono(`${n.toString(6).padStart(2, '0')} × 112 =`, 16, INK, 600), tops,
+    return line(lab(`n = ${n}`, 66), mono(`${n.toString(6).padStart(2, '0')} × 112 =`, 16, INK, 600), tops,
       `<span style="width: 2px; height: 34px; background: ${INK}"></span>`, lows,
       `<span style="margin-left: 8px">${text(`商 <b>${q}</b>　余り <b>${r}</b>`, 16)}</span>`);
   };
   const division = card(row(40,
     col(10, serifH('5 で割る商を、掛けて上の 2 桁から読む'),
       note(`6 進 2 桁の n（0〜35）に 44（6 進 ${mono('112', 16)}）を掛け、下の 3 桁を捨てる。残った上の 2 桁が n ÷ 5 の商。割り算の命令を使わない。`, 420),
-      note(`条件は ${mono('N·e < B', 16)}。B = 6³ = 216、e = 44 × 5 − 216 = 4、N·e = 140 で成り立つので、余りも下の 3 桁から求まる。`, 420)),
-    col(10, ...show.map(divRow), small('太枠が読む桁、薄い桁は捨てる桁。n と商・余りは十進、マスは 6 進'))));
+      note(`条件は ${mono('N·e < B', 16)}。B = 6³ = 216、e = 44 × 5 − 216 = 4、N·e = 140 で成り立つので、下の 3 桁 L に 5 を掛けた二度目の積の上の 2 桁が余りになる（下の n = 6）。`, 420)),
+    col(10, ...show.map(divRow), small('太枠が読む桁、薄い桁は商には使わない桁。n と商・余りは十進、マスは 6 進'),
+      twoStep([['n = 6　一度目 × 112 =', '01', '120', 'q', 'l', '商 1'], ['二度目 L × 5 =', '01', '040', 'r', 'x', '余り 1']]))));
 
   // 2. 多重集合
   const bg = R.bag(5n, 1n);

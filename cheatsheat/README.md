@@ -18,7 +18,7 @@ powershell -NoProfile -File cheatsheat/tests/Test-SextRadix.ps1
 dotnet run --project cheatsheat/tests/SextRadix.Tests.csproj
 ```
 
-![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](../docs/design/images/applied.png)
+![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例と、下の 3 桁 L を 5 倍して余りを読む例（n = 6 で 120₆ × 5 = 01│040）、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](../docs/design/images/applied.png)
 
 [デモ](examples/demo.mjs)と[計算式](examples/radix.mjs)は単独で動く。[テスト](tests/radix.test.mjs)だけが本体の JavaScript も読み、上記の違いを確認する。値は BigInt、添字と桁数は小さい整数（Number）。テストは `npm test` にも入っている。
 
