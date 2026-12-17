@@ -25,7 +25,7 @@
 
 ## 共通方針
 
-- **表の正本は `docs/OPERATIONS.md`。** JavaScript（`js/sext.js`）と C#（`unity/Runtime/SextLogic.cs`）は、どちらも同じ結果を返す。演算を足す・変えるときは、2 つの実装、両方のテスト、`tests/vectors.txt`、仕様書、`skills/sext-logic/SKILL.md`、README をそろえて直す。
+- **表の正本は `docs/OPERATIONS.md`。** JavaScript（`js/sext.js`）・Python（`python/sext_logic.py`）・C#（`unity/Runtime/SextLogic.cs`）は、共通の入力範囲で同じ結果を返す。演算を足す・変えるときは、3 言語の実装とテスト、`tests/vectors.txt`、仕様書、`skills/sext-logic/SKILL.md`、README をそろえて直す。
 - **主役は六値論理の値と演算。** 一列の論理、先行する六値論理（LET_K⁺）、環（mod 6）、2×3 の表現を先に書く。光の六色と輪の演算（歩数・補色・相性）は副で、「解釈の一例」として書く。有利・不利は設計上の約束（ゲームの相性）と明記する。
 - **値は整数 0〜5。** JavaScript に独自の型を足さない。範囲外の値・整数でない値はエラーにし、文字列や真偽値を数に変換しない。
 - **互角があるので、「勝った方」を返す関数は足さない。** `prevail`・`succumb` は sext-logic には無い。1 歩先へ進む関数も足さない（`add(x, 1)`）。六曜の日送りも関数にせず、README の節に `add` の式と例で書く。
@@ -34,13 +34,15 @@
 - **サブモジュール `radix/`・`quadit/` は、テストの照合にだけ使う。** 実行時のコード（`js/`・`unity/`・`skills/`）から読み込まない。
 - 兄弟パッケージ（trit-logic・quadit-logic・quint-logic・sept-logic・balanced-radix）と、ディレクトリ構成・ライセンス・版の付け方をそろえる。C# の名前空間は `RadianN.Logic`（末尾の N が大文字）。
 - `docs/DESIGN.md` は構想メモで、Git には入れない（`.gitignore` に入っている）。採用しなかった読み方の候補は、出典つきで `docs/OPERATIONS.md`「値の読み方（解釈の一例）」に書く。
+- Python 3.10 以上で、実行時は標準ライブラリのみ。関数名は snake_case とし、予約語には末尾に `_` を付ける。`cheatsheat/examples/radix.py` は JavaScript・C# と同じ応用例を保ち、配布パッケージに含めない。
 
 ## 検証
 
-変更したら、両方を実行する。
+変更したら、3 言語のテストを実行する。
 
 ```sh
 npm test
+python -m unittest discover -s tests
 powershell -NoProfile -File tests/Test-SextLogic.ps1
 ```
 
@@ -69,5 +71,5 @@ powershell -NoProfile -File tests/Test-SextLogic.ps1
 
 ## 版と公開
 
-- 版は `package.json`・`unity/package.json`・`dotnet/RadianN.SextLogic.csproj`・`.claude-plugin/plugin.json` の 4 か所と、README・SKILL.md の導入 URL（`#v0.1.0`）でそろえる。
+- 版は `package.json`・`unity/package.json`・`dotnet/RadianN.SextLogic.csproj`・`.claude-plugin/plugin.json`・`pyproject.toml` の 5 か所と、README・SKILL.md の導入 URL（`#v0.1.0`）でそろえる。
 - push・タグ・リリース・nuget.org や npm への公開は、所有者の指示があるときだけ行う。

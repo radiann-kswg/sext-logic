@@ -2,7 +2,7 @@
 
 # 演算の仕様
 
-sext-logic が持つすべての演算の表です。値は 0〜5 の 6 つの整数です。JavaScript（`js/sext.js`）と C#（`unity/Runtime/SextLogic.cs`）は、どちらもこの表と同じ結果を返します。
+sext-logic が持つすべての演算の表です。値は 0〜5 の 6 つの整数です。JavaScript（`js/sext.js`）・Python（`python/sext_logic.py`）・C#（`unity/Runtime/SextLogic.cs`）は、共通の入力範囲でこの表と同じ結果を返します。
 
 - 主役は六値論理そのもの（値と演算と、先行する六値論理との対応）です。6 つの値が何を表すかは決めていません。光の六色などの名前は、どれも読み方の一例です。
 - このファイルの表が正本です。表のマスは `js/sext.js` の実行結果から生成しています（`node docs/design/work/operations.mjs`）。

@@ -1,6 +1,6 @@
 ---
 name: sext-logic
-description: Six-valued logic on the values 0..5 — the chain logic on 0<1<2<3<4<5 (NOT / AND / OR / NAND / NOR / XOR / implication in the Kleene, Łukasiewicz, Gödel and Sugihara six-valued forms), the six-valued logic of evidence and truth LET_K⁺ of Coniglio and Rodrigues (FALSE / FALSE0 / NEITHER / BOTH / TRUE0 / TRUE, containing Belnap's FOUR), arithmetic mod 6 (add, subtract, negate, multiply, inverse and divide for the units 1 and 5) with its 2 × 3 decomposition (residues mod 2 and mod 3, a binary and a ternary digit), the digits of balanced senary, and, as one example reading, the six colours of light (red, yellow, green, cyan, blue, magenta) with the ring operations relation, opposite (the complementary colour) and advantage. Use when evaluating or explaining 6値論理・六値論理・sext・senary logic・六値の NAND/NOR/XOR/含意・mod 6 の計算・LET_K⁺・証拠と真理の論理・六すくみ・光の六色・補色・六曜の日送り, building operation tables, or writing JavaScript / Unity C# / .NET C# code with the @radiann-kswg/sext-logic npm package, the com.radiann-kswg.sext-logic Unity package or the RadianN.SextLogic NuGet package.
+description: Six-valued logic on the values 0..5 — the chain logic on 0<1<2<3<4<5 (NOT / AND / OR / NAND / NOR / XOR / implication in the Kleene, Łukasiewicz, Gödel and Sugihara six-valued forms), the six-valued logic of evidence and truth LET_K⁺ of Coniglio and Rodrigues (FALSE / FALSE0 / NEITHER / BOTH / TRUE0 / TRUE, containing Belnap's FOUR), arithmetic mod 6 (add, subtract, negate, multiply, inverse and divide for the units 1 and 5) with its 2 × 3 decomposition (residues mod 2 and mod 3, a binary and a ternary digit), the digits of balanced senary, and, as one example reading, the six colours of light (red, yellow, green, cyan, blue, magenta) with the ring operations relation, opposite (the complementary colour) and advantage. Use when evaluating or explaining 6値論理・六値論理・sext・senary logic・六値の NAND/NOR/XOR/含意・mod 6 の計算・LET_K⁺・証拠と真理の論理・六すくみ・光の六色・補色・六曜の日送り, building operation tables, or writing Python / JavaScript / Unity C# / .NET C# code with the @radiann-kswg/sext-logic npm package, the com.radiann-kswg.sext-logic Unity package or the RadianN.SextLogic NuGet package.
 argument-hint: "[expression] [name=0..5|false..true|赤..マゼンタ|red..magenta ...]"
 ---
 
@@ -101,6 +101,19 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/sext-logic/scripts/sext-eval.mjs" "advantage(
 
 ## コードを書くとき
 
+### Python
+
+Python 3.10 以上。リポジトリ直下で `python -m pip install .`。関数は snake_case（andLet → and_let）。予約語には `_` を付ける。値は整数 0〜5。法 6 で逆数を持つのは 1 と 5 だけです。2・3・4 の逆数は `ValueError` になります。
+
+```python
+import sext_logic as L
+
+assert L.multiply(2, 3) == 0
+assert L.from_residues(1, 2) == 5
+```
+
+符号なしの位取りは [cheatsheat/examples/radix.py](../../cheatsheat/examples/radix.py) の例を参照する。本体の公開 API には含めない。
+
 ### JavaScript（ES modules）
 
 ```sh
@@ -153,5 +166,7 @@ int adv = Sext.Red.Advantage(Sext.Green);        // 1
 最初の積の上位が商。下位 k 桁に除数を掛け、二度目の積の上位が余り。`Ne < B` を先に確かめ、等号を含め条件を外れたら直接法は使わない。商は合うのに直接余りが外れる例（除数 16、入力 27）も示す。
 
 ## テスト
+
+Python はリポジトリ直下で `python -m unittest discover -s tests`。
 
 リポジトリのルートで `npm test`。Windows では `powershell -NoProfile -File tests/Test-SextLogic.ps1` で、JavaScript の結果（`tests/vectors.txt`、2144 件）を C# の実装で 1 件ずつ確かめられる。

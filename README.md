@@ -2,7 +2,7 @@
 
 **0〜5 の 6 つの値で、論理演算（否定・連言・選言・含意など）と、6 で割った余りの計算をする、依存ライブラリなしの六値論理です。**
 
-JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
+JavaScript・Python・Unity C#・.NET C#・Claude Code プラグインで使えます。三値論理の [trit-logic](https://github.com/radiann-kswg/trit-logic)、四値論理の [quadit-logic](https://github.com/radiann-kswg/quadit-logic)、五値論理の [quint-logic](https://github.com/radiann-kswg/quint-logic)、七値論理の [sept-logic](https://github.com/radiann-kswg/sept-logic)、平衡 n 進の算術の [balanced-radix](https://github.com/radiann-kswg/balanced-radix) の兄弟パッケージです。
 
 ## 6 つの値
 
@@ -19,6 +19,8 @@ JavaScript・Unity C#・.NET C#・Claude Code プラグインで使えます。�
 - 値が偶数個なので、否定 `not` で動かない値はありません。真ん中は 2 と 3 の間にあります。
 
 ## まず試す
+
+[Python](#python) はリポジトリ直下で `python -m pip install .` を実行し、`import sext_logic` で使えます。
 
 ```sh
 npm install git+https://github.com/radiann-kswg/sext-logic.git#v0.1.0
@@ -73,7 +75,7 @@ Unity C#・.NET・Claude Code プラグインでの入れ方は、下の「使�
 | 4 | `TRUE0`・`BLUE` | `SextTruth.True0`・`Sext.Blue` | `4`・`true0`・`blue`・`青` |
 | 5 | `TRUE`・`MAGENTA` | `SextTruth.True`・`Sext.Magenta` | `5`・`true`・`magenta`・`マゼンタ` |
 
-- JavaScript の値は整数そのもので、独自の型は足していません。C# の型は `enum Sext { Red, Yellow, Green, Cyan, Blue, Magenta }`（要素の名前は光の六色から借りたもの）で、`SextTruth` は同じ値の定数です。
+- JavaScript と Python の値は整数そのもので、独自の型は足していません。C# の型は `enum Sext { Red, Yellow, Green, Cyan, Blue, Magenta }`（要素の名前は光の六色から借りたもの）で、`SextTruth` は同じ値の定数です。
 - 式評価は、大文字と小文字を区別しません。値の語は変数の名前に使えないので、変数には a・b・c などを使います。
 - `FALSE`〜`TRUE` は、Coniglio・Rodrigues の論文の値 F・F₀・n・b・T₀・T にあたります（下の「先行する六値論理との対応」）。
 
@@ -336,9 +338,32 @@ add(0, 10 % 6);   // 4: 先勝の 10 日後は大安（旧暦の同じ月の中�
 </details>
 
 <details>
-<summary><b>使い方</b>　JavaScript／Unity C#／.NET／Claude Code プラグイン</summary>
+<summary><b>使い方</b>　JavaScript／Python／Unity C#／.NET／Claude Code プラグイン</summary>
 
 ![使い方の全体。js/sext.js から npm と Claude Code プラグインへ、unity/Runtime/SextLogic.cs から Unity と .NET へ。tests/vectors.txt で 2 つのソースの結果をそろえ、cheatsheat/ はパッケージに入らない](docs/design/images/packages.png)
+
+#### Python
+
+Python 3.10 以上で、リポジトリ直下から `python -m pip install .` で導入します。[実装](python/sext_logic.py)の実行には標準ライブラリだけを使います。
+
+```python
+import sext_logic as L
+
+assert L.multiply(2, 3) == 0
+assert L.from_residues(1, 2) == 5
+```
+
+値は整数 0〜5。法 6 で逆数を持つのは 1 と 5 だけです。2・3・4 の逆数は `ValueError` になります。
+
+| 項目 | Python での扱い |
+| --- | --- |
+| 論理演算の予約語 | `and_`・`or_`・`not_` |
+| 関数名 | snake_case（`andLet → and_let`） |
+| 整数以外（`bool` を含む） | `TypeError` |
+| 範囲外の値 | `ValueError` |
+| 0 での除算 | `ZeroDivisionError` |
+
+リポジトリ直下で `python -m unittest discover -s tests` を実行します。JavaScript・C# と共通の [照合データ](tests/vectors.txt) を使います。[位取りの例](cheatsheat/examples/radix.py)はパッケージに含めません。
 
 #### JavaScript (ES modules)
 
@@ -379,7 +404,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 
 #### Claude Code プラグイン
 
-このリポジトリは Claude Code のプラグイン兼マーケットプレイスでもあります。演算表、式の評価、上の 3 言語での使い方をまとめたスキル `sext-logic` が入ります。
+このリポジトリは Claude Code のプラグイン兼マーケットプレイスでもあります。演算表、式の評価、JavaScript・Python・C# での使い方をまとめたスキル `sext-logic` が入ります。
 
 ```text
 /plugin marketplace add radiann-kswg/sext-logic
@@ -401,7 +426,7 @@ dotnet add package RadianN.SextLogic --source ./artifacts
 
 ![6 進の桁の応用。÷5 を ×112 と上位 2 桁で読む例と、下の 3 桁 L を 5 倍して余りを読む例（n = 6 で 120₆ × 5 = 01│040）、多重集合、ワード内並列の比較、反射 Gray 符号、Morton 順、記号列とトライ、先読み加算](docs/design/images/applied.png)
 
-0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript と C# のデモと全数テストで置いています。
+0〜5 を位取りの桁として並べると、本体の演算とは別の使い道があります。[cheatsheat/](cheatsheat/README.md) に、6 系統の例を JavaScript・Python・C# のデモとテストで置いています。
 
 | 系統 | 例 | 全数で照合した件数 |
 | --- | --- | --- |
@@ -425,7 +450,7 @@ node --test cheatsheat/tests/radix.test.mjs
 | 掛け算 | `multiply(2, 3)` は 0（6 で割った余り） | 桁上がりを残した整数の積 |
 | 割り算 | `divide` は 1 と 5 でだけ割れる（`divide(1, 5)` は 5） | 整数の商と余り（1 ÷ 5 の商は 0） |
 
-どれも二値 CPU 上の JavaScript・C# のデモです。6 値の信号を使う回路の動作と処理速度は確かめていません。式の出典、6 進の先行例、確かめていない事項は [cheatsheat/README.md](cheatsheat/README.md) に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
+どれも二値 CPU 上の JavaScript・Python・C# のデモです。6 値の信号を使う回路の動作と処理速度は確かめていません。式の出典、6 進の先行例、確かめていない事項は [cheatsheat/README.md](cheatsheat/README.md) に、2〜7 進の比較は [bit-logic-cheatsheat の比較表](https://github.com/radiann-kswg/bit-logic-cheatsheat/blob/main/docs/radix.md) にあります。
 
 </details>
 
