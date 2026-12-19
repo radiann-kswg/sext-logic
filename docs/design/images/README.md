@@ -6,7 +6,7 @@
 - 図の中の値・表のマス・式評価の結果は、作図時に `js/sext.js` と `skills/sext-logic/scripts/sext-eval.mjs` を実行して得た値です。図に書いた文（「どの値も 2 つに有利、2 つに不利で、補色とは互角」「太枠の 2 マスだけが、一列の and と違う」「1 歩先は点灯が 1 つだけ変わる」など）は、作図スクリプトの `assert` で確かめています。確かめに失敗すると図は書き出されません。
 - 図を直すときは、作図スクリプトを直して書き出し直します。この PNG を画像編集で直しません。
 
-README の冒頭（「まず試す」まで）には図を置かず、図 12 を除く 15 枚を README の「詳しく」の章の中に置いています。図 11 は [cheatsheat/README.md](../../../cheatsheat/README.md) にも置き、図 12 は cheatsheat/README.md の「商の条件と余りの条件の違い」にだけ置いています。
+README の冒頭（「まず試す」まで）には図を置かず、図 12・17 を除く 15 枚を README の「詳しく」の章の中に置いています。図 11 は [cheatsheat/README.md](../../../cheatsheat/README.md) にも置き、図 12・17 は cheatsheat/README.md の「商の条件と余りの条件の違い」にだけ置いています。
 
 | 図 | ファイル | アートボード | 内容 | 対応する箇所 |
 |---|---|---|---|---|
@@ -26,24 +26,27 @@ README の冒頭（「まず試す」まで）には図を置かず、図 12 を
 | 14 | `map.png` | SextMap | 演算の地図。41 の関数を、見方（一列の論理・ほかの体系・LET_K⁺・環・2×3・輪・平衡 6 進）と、受け取るもの・返すもの（値→値、値×値→値、値→数、値×値→数、数→値）で並べる。顔ぶれが `js/sext.js` の書き出しと一致し、範囲と入出力の型が全入力の実行結果と合うことを確かめる | `README.md`「演算の一覧」、`docs/OPERATIONS.md`「一覧」 |
 | 15 | `packages.png` | SextPackages | 使い方の全体。`js/sext.js` から npm と Claude Code プラグインへ、`python/sext_logic.py` から `pip install .` へ、`unity/Runtime/SextLogic.cs` から Unity と .NET へ。`tests/vectors.txt` で 3 つのソースをそろえ、`cheatsheat/` はパッケージに入らない。名前と版は 5 つの設定ファイルから読み、`multiply(2, 3)` は Python 版を実行して得る | `README.md`「使い方」 |
 | 16 | `checks.png` | SextChecks | 確かめ方と作り直すもの。`npm test`・`python -m unittest`・`tests/Test-SextLogic.ps1`・`dotnet run` がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト | `README.md`「テストと図」 |
+| 17 | `fixed_sum.png` | SextFixedSum | 桁和 5 の 21 語を三角形に並べる。20 回の移動と、折返しの L1 距離 10 | `cheatsheat/README.md`「多重集合と反射 Gray」、`cheatsheat/examples/radix.mjs` |
 
-書き出し: 全 16 枚とも 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 15・16 は 2026-12-17 に、Python 版（`python/sext_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、`python -m unittest` を実行して件数を数える）。
+図 17 は 2026-12-19 にローカルで生成した。キャンバスには未反映。単独での再生成には `node docs/design/work/build.mjs sext SextFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
+
+書き出し: 図 1〜16 は 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 15・16 は 2026-12-17 に、Python 版（`python/sext_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、`python -m unittest` を実行して件数を数える）。
 
 ## 図の直し方
 
 作図スクリプトは `docs/design/work/` にあります。Node.js 18 以上と Google Chrome が要ります（Chrome の場所が既定と違うときは環境変数 `CHROME` で指定します）。
 
 ```sh
-node docs/design/work/build.mjs sext           # 16 枚すべて
+node docs/design/work/build.mjs sext           # 17 枚すべて
 node docs/design/work/build.mjs sext SextRing  # 1 枚だけ
 ```
 
 | ファイル | 役割 |
 |---|---|
-| `work/sext.mjs` | 16 枚の図の定義。`js/sext.js`・式評価スクリプト・`cheatsheat/examples/radix.mjs` を実行して値と表を作り、図の文を `assert` で確かめる |
+| `work/sext.mjs` | 17 枚の図の定義。`js/sext.js`・式評価スクリプト・`cheatsheat/examples/radix.mjs` を実行して値と表を作り、図の文を `assert` で確かめる |
 | `work/lib.mjs` | 図の共通部品（書体、カード、矢印） |
 | `work/build.mjs` | 高さを測り、PNG を 2 倍の解像度で撮って `docs/design/images/` へ写す。キャンバス用の `.dc.html` を `work/canvas/` に、撮影用の HTML を `work/out/sext/` に書く（どちらも Git には入れない） |
-| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、16 枚の枠（高さと名前）を書き足す。すでにある枠は位置と頁を保ち、高さと名前だけ直す。新しい枠は図ごとに決めた頁（無ければ作る）に置く |
+| `work/canvas-index.mjs` | キャンバスの索引 `project/canvas.json` に、17 枚の枠（高さと名前）を書き足す。すでにある枠は位置と頁を保ち、高さと名前だけ直す。新しい枠は図ごとに決めた頁（無ければ作る）に置く |
 | `work/pdf.mjs` | 人が読むマークダウン 6 本（`README.md`・`cheatsheat/README.md`・`docs/OPERATIONS.md`・この文書・`dotnet/README.md`・`skills/sext-logic/SKILL.md`）を PDF にする。pandoc で HTML にし、図と同じ書体と色で包んで Chrome で印刷する。折りたたみは開いた形で組み、リポジトリ内のリンクは GitHub の URL に直す。出力は `work/out/pdf/`（Git には入れない）。引数でファイルを指定すると、その文書だけ組む |
 | `work/operations.mjs` | `docs/OPERATIONS.md` を `js/sext.js` の実行結果から組み立てる（図ではなく仕様書の生成） |
 

@@ -1,6 +1,7 @@
-// README の図（16 枚）。node build.mjs sext で書き出す。
+// README の図（17 枚）。node build.mjs sext で書き出す。
 // 図に書く値・表・文は、実装（js/sext.js）と式評価スクリプトを実行して作り、言い切る文は assert で確かめる
 import assert from 'node:assert/strict';
+import { figures as fixedSumFigures } from './fixed-sum.mjs';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -832,6 +833,7 @@ function checksFig() {
 }
 
 export const figures = {
+  ...fixedSumFigures,
   SextNames: { title: 'SextNames', png: 'names.png', html: namesFig() },
   SextRing: { title: 'SextRing', png: 'ring.png', html: ringFig() },
   SextChain: { title: 'SextChain', png: 'chain_logic.png', html: chainFig() },

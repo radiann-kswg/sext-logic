@@ -158,6 +158,10 @@ int adv = Sext.Red.Advantage(Sext.Green);        // 1
 - **Unity**: Package Manager の **Install package from git URL** に `https://github.com/radiann-kswg/sext-logic.git?path=/unity#v0.1.0` を入力する。アセンブリ定義は `RadianN.SextLogic`（`noEngineReferences: true`）。
 - **.NET（C#）**: `dotnet/RadianN.SextLogic.csproj`（.NET Standard 2.0、PackageId `RadianN.SextLogic`）を使う。リポジトリを手元に置いて `ProjectReference` で参照するか、`dotnet pack dotnet -c Release -o artifacts` で作った `.nupkg` をローカルソースとして `dotnet add package RadianN.SextLogic --source ./artifacts` で追加する。nuget.org への公開は、所有者が行うまでは前提にしない。
 
+## 桁和を保って 1 単位ずつ移す
+
+[3 桁の配分と反射 Gray 順](../../cheatsheat/README.md#fixed-sum)を開き、リポジトリ直下で `node cheatsheat/examples/demo.mjs` を実行する。整数の桁和 5 を保つ 21 語では、各移動で 2 桁が +1 と −1 になる。`500 → 005` は L1 が 10 なので周回させない。
+
 ## 固定値で割る・積の下位桁から余りを求める
 
 符号なし 6 進の質問では、[定数で割る例と反例](../../cheatsheat/README.md#fixed-divmod)を開く。六値の真理値や環の `divide` とは区別する。

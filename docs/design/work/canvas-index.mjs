@@ -17,6 +17,7 @@ const titles = {
   SextNames: '値と名前の早見表', SextRing: '輪の演算',
   SextChain: '一列の論理', SextSystems: '含意と、ほかの体系の演算', SextLet: '先行する六値論理 LET_K⁺', SextArith: '環の演算と 2×3',
   SextBalanced: '平衡 6 進の桁との対応', SextOnlySix: '6 つの値だからこそ', SextLights: '歩数と R・G・B の点灯', SextReadings: '値の読み方',
+  SextFixedSum: '桁和 5 を保つ順',
   SextApplied: '6 進の桁の応用',
   SextDivide: '商と余りの条件',
   SextGuards: '受け付ける値と、値の無い計算', SextMap: '演算の地図',
@@ -24,6 +25,7 @@ const titles = {
 };
 // 新しい枠を置く頁（既定は sext）。頁が無ければ作る
 const pageOf = {
+  SextFixedSum: ['sext-applied', 'sext-logic：応用例'],
   SextApplied: ['sext-applied', 'sext-logic：応用例'],
   SextDivide: ['sext-applied', 'sext-logic：応用例'],
   SextGuards: ['sext', 'sext-logic：値と読み方'],
