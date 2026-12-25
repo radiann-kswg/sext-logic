@@ -28,9 +28,9 @@ README の冒頭（「まず試す」まで）には図を置かず、図 12・1
 | 16 | `checks.png` | SextChecks | 確かめ方と作り直すもの。`npm test`・`python -m unittest`・`tests/Test-SextLogic.ps1`・`dotnet run` がそれぞれ何を確かめるかと、仕様書・図・PDF を作り直すスクリプト | `README.md`「テストと図」 |
 | 17 | `fixed_sum.png` | SextFixedSum | 桁和 5 の 21 語を三角形に並べる。20 回の移動と、折返しの L1 距離 10 | `cheatsheat/README.md`「多重集合と反射 Gray」、`cheatsheat/examples/radix.mjs` |
 
-図 17 は 2026-12-19 にローカルで生成した。キャンバスには未反映。単独での再生成には `node docs/design/work/build.mjs sext SextFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
+図 17 は 2026-12-19 に書き出し、キャンバスの応用例の頁にも置いた。単独での再生成には `node docs/design/work/build.mjs sext SextFixedSum` を使う。定義は `work/fixed-sum.mjs` にある。
 
-書き出し: 図 1〜16 は 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 15・16 は 2026-12-17 に、Python 版（`python/sext_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、`python -m unittest` を実行して件数を数える）。
+書き出し: 図 1〜16 は 2026-12-14（文字の下限を 16 px にしたときに書き出し直した）。図 11 は 2026-12-15 に、Morton 順の範囲検索（`mortonRanges`）の要点を足して書き出し直した。図 15・16 は 2026-12-17 に、Python 版（`python/sext_logic.py`）を足して書き出し直した（書き出しには Python 3.10 以上が要り、`python -m unittest` を実行して件数を数える）。図 16 は 2026-12-25 に、図の枚数を 17 枚に直して書き出し直した。
 
 ## 図の直し方
 
